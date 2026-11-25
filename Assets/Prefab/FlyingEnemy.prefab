@@ -36,7 +36,8 @@ Transform:
   m_LocalPosition: {x: -36.37, y: 18.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6988522834904483739}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &6156478575022344010
@@ -257,7 +258,39 @@ MonoBehaviour:
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
-  deathEffectPrefab: {fileID: 5872135327023681006, guid: b6490d31b63a37b4d86768e9fa0ed9d4, type: 3}
-  deathEffectSpawnPoint: {fileID: 0}
+  deathEffectPrefab: {fileID: 7933133844743891816, guid: 473052678478b1746acf33e45704b9f2, type: 3}
+  deathEffectSpawnPoint: {fileID: 6988522834904483739}
+  deathEffectLifetime: 0.5
   behavioursToDisable:
   - {fileID: 2348972747694287265}
+--- !u!1 &7676616614836372165
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6988522834904483739}
+  m_Layer: 0
+  m_Name: DeathSmokeSpawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6988522834904483739
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7676616614836372165}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7877311640333703017}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

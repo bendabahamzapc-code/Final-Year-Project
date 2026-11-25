@@ -16,6 +16,28 @@ public class Player : MonoBehaviour
 
 
     // =====================================================
+    // GROUND ACCELERATION
+    // =====================================================
+
+    [Header("Ground Acceleration")]
+
+    [Tooltip(
+        "Vitesse initiale lorsque le joueur commence à se déplacer au sol."
+    )]
+    [SerializeField] private float groundStartingSpeed = 1.5f;
+
+    [Tooltip(
+        "Temps nécessaire pour atteindre Ground Move Speed depuis Ground Starting Speed."
+    )]
+    [SerializeField] private float groundAccelerationTime = 0.25f;
+
+    [Tooltip(
+        "Temps nécessaire pour ralentir de Ground Move Speed jusqu'à l'arrêt."
+    )]
+    [SerializeField] private float groundDecelerationTime = 0.15f;
+
+
+    // =====================================================
     // JUMP
     // =====================================================
 
@@ -1122,21 +1144,23 @@ public class Player : MonoBehaviour
             return;
         }
 
-        float targetSpeed;
-
+        /*
+         * L'accélération / décélération progressive
+         * concerne uniquement le déplacement au sol.
+         *
+         * Le déplacement aérien reste exactement
+         * comme avant.
+         */
         if (isGrounded)
         {
-            targetSpeed =
-                moveInput *
-                groundMoveSpeed;
+            HandleGroundMovement();
+            return;
         }
-        else
-        {
-            targetSpeed =
-                moveInput *
-                airMoveSpeed *
-                airControl;
-        }
+
+        float targetSpeed =
+            moveInput *
+            airMoveSpeed *
+            airControl;
 
         if (isChargingGrapple)
         {
@@ -1148,6 +1172,236 @@ public class Player : MonoBehaviour
             new Vector2(
                 targetSpeed,
                 rb.linearVelocity.y
+            );
+    }
+
+
+    // =====================================================
+    // GROUND ACCELERATION / DECELERATION
+    // =====================================================
+
+    private void HandleGroundMovement()
+    {
+        float input =
+            Mathf.Clamp(
+                moveInput,
+                -1f,
+                1f
+            );
+
+        float speedMultiplier = 1f;
+
+        if (isChargingGrapple)
+        {
+            speedMultiplier =
+                chargingMoveMultiplier;
+        }
+
+        float maximumSpeed =
+            groundMoveSpeed *
+            speedMultiplier;
+
+        float inputMagnitude =
+            Mathf.Abs(input);
+
+        float targetSpeed =
+            input *
+            maximumSpeed;
+
+        float targetMagnitude =
+            Mathf.Abs(targetSpeed);
+
+        float startingSpeed =
+            Mathf.Min(
+                groundStartingSpeed *
+                inputMagnitude,
+                targetMagnitude
+            );
+
+        float currentSpeed =
+            rb.linearVelocity.x;
+
+
+        // =================================================
+        // AUCUN INPUT : RALENTISSEMENT JUSQU'À 0
+        // =================================================
+
+        if (inputMagnitude <= 0.01f)
+        {
+            currentSpeed =
+                DecelerateGroundSpeed(
+                    currentSpeed,
+                    0f
+                );
+
+            rb.linearVelocity =
+                new Vector2(
+                    currentSpeed,
+                    rb.linearVelocity.y
+                );
+
+            return;
+        }
+
+
+        float direction =
+            Mathf.Sign(input);
+
+
+        // =================================================
+        // CHANGEMENT DE DIRECTION
+        // =================================================
+
+        bool movingOppositeDirection =
+            currentSpeed *
+            direction <
+            -0.01f;
+
+        if (movingOppositeDirection)
+        {
+            /*
+             * On freine d'abord jusqu'à 0.
+             * Une fois arrêté, le joueur repart
+             * dans la nouvelle direction avec
+             * Ground Starting Speed.
+             */
+            currentSpeed =
+                DecelerateGroundSpeed(
+                    currentSpeed,
+                    0f
+                );
+
+            if (
+                Mathf.Abs(currentSpeed) <=
+                0.01f
+            )
+            {
+                currentSpeed =
+                    direction *
+                    startingSpeed;
+            }
+
+            rb.linearVelocity =
+                new Vector2(
+                    currentSpeed,
+                    rb.linearVelocity.y
+                );
+
+            return;
+        }
+
+
+        // =================================================
+        // DÉMARRAGE
+        // =================================================
+
+        if (
+            Mathf.Abs(currentSpeed) <=
+            0.01f
+        )
+        {
+            currentSpeed =
+                direction *
+                startingSpeed;
+        }
+
+
+        // =================================================
+        // VITESSE AU-DESSUS DE LA NOUVELLE LIMITE
+        // =================================================
+
+        if (
+            Mathf.Abs(currentSpeed) >
+            targetMagnitude
+        )
+        {
+            currentSpeed =
+                DecelerateGroundSpeed(
+                    currentSpeed,
+                    targetSpeed
+                );
+        }
+
+        // =================================================
+        // ACCÉLÉRATION VERS LA VITESSE CIBLE
+        // =================================================
+
+        else
+        {
+            if (
+                groundAccelerationTime <=
+                0f
+            )
+            {
+                currentSpeed =
+                    targetSpeed;
+            }
+            else
+            {
+                float accelerationDistance =
+                    Mathf.Max(
+                        0f,
+                        targetMagnitude -
+                        startingSpeed
+                    );
+
+                if (
+                    accelerationDistance <=
+                    0.001f
+                )
+                {
+                    currentSpeed =
+                        targetSpeed;
+                }
+                else
+                {
+                    float accelerationRate =
+                        accelerationDistance /
+                        groundAccelerationTime;
+
+                    currentSpeed =
+                        Mathf.MoveTowards(
+                            currentSpeed,
+                            targetSpeed,
+                            accelerationRate *
+                            Time.fixedDeltaTime
+                        );
+                }
+            }
+        }
+
+
+        rb.linearVelocity =
+            new Vector2(
+                currentSpeed,
+                rb.linearVelocity.y
+            );
+    }
+
+
+    private float DecelerateGroundSpeed(
+        float currentSpeed,
+        float targetSpeed
+    )
+    {
+        if (
+            groundDecelerationTime <=
+            0f
+        )
+        {
+            return targetSpeed;
+        }
+
+        float decelerationRate =
+            groundMoveSpeed /
+            groundDecelerationTime;
+
+        return
+            Mathf.MoveTowards(
+                currentSpeed,
+                targetSpeed,
+                decelerationRate *
+                Time.fixedDeltaTime
             );
     }
 
@@ -1336,6 +1590,38 @@ public class Player : MonoBehaviour
 
     private void OnValidate()
     {
+        groundMoveSpeed =
+            Mathf.Max(
+                0f,
+                groundMoveSpeed
+            );
+
+        airMoveSpeed =
+            Mathf.Max(
+                0f,
+                airMoveSpeed
+            );
+
+        groundStartingSpeed =
+            Mathf.Clamp(
+                groundStartingSpeed,
+                0f,
+                groundMoveSpeed
+            );
+
+        groundAccelerationTime =
+            Mathf.Max(
+                0f,
+                groundAccelerationTime
+            );
+
+        groundDecelerationTime =
+            Mathf.Max(
+                0f,
+                groundDecelerationTime
+            );
+
+
         if (timeToJumpApex <= 0.05f)
         {
             timeToJumpApex = 0.05f;

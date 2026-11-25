@@ -1,0 +1,1770 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody2D))]
+public class HunterJumpEnemy : MonoBehaviour
+{
+    // =====================================================
+    // REFERENCES
+    // =====================================================
+
+    [Header("References")]
+    [SerializeField] private Rigidbody2D rb;
+
+    [Tooltip("Point placé sous les pieds de l'ennemi.")]
+    [SerializeField] private Transform groundCheck;
+
+    [Tooltip("Objet visuel à retourner gauche/droite.")]
+    [SerializeField] private Transform visualTransform;
+
+    private EnemyDeathController deathController;
+
+
+    // =====================================================
+    // PLAYER DETECTION
+    // =====================================================
+
+    [Header("Player Detection")]
+    [SerializeField] private string playerTag = "Player";
+
+    [Tooltip("Rayon du demi-cercle supérieur de détection.")]
+    [SerializeField] private float detectionDistance = 6f;
+
+
+    // =====================================================
+    // PATROL WALL
+    // =====================================================
+
+    [Header("Patrol Wall")]
+    [SerializeField] private string patrolWallTag = "mur patrouille";
+
+
+    // =====================================================
+    // SEARCH
+    // =====================================================
+
+    public enum StartDirection
+    {
+        Left,
+        Right
+    }
+
+
+    [Header("Search Phase")]
+
+    [Tooltip("Vitesse de déplacement pendant la patrouille.")]
+    [SerializeField] private float searchMoveSpeed = 1.5f;
+
+    [Tooltip("Direction dans laquelle l'ennemi commence sa patrouille.")]
+    [SerializeField] private StartDirection startingDirection =
+        StartDirection.Right;
+
+
+    // =====================================================
+    // ENGAGE JUMP
+    // =====================================================
+
+    [Header("Engage Jump")]
+    [SerializeField] private float engageJumpHeight = 0.8f;
+
+    [SerializeField] private float engageJumpSpeed = 5f;
+
+
+    // =====================================================
+    // CHASE
+    // =====================================================
+
+    [Header("Chase Phase")]
+    [SerializeField] private float chaseMoveSpeed = 3f;
+
+    [SerializeField] private float attackStartDistance = 1.5f;
+
+
+    // =====================================================
+    // ATTACK CHARGE
+    // =====================================================
+
+    [Header("Attack Charge")]
+    [SerializeField] private float attackChargeTime = 0.7f;
+
+
+    // =====================================================
+    // ATTACK JUMP
+    // =====================================================
+
+    [Header("Attack Jump")]
+    [SerializeField] private float attackJumpHeight = 3f;
+
+    [SerializeField] private float attackTimeToJumpApex = 0.4f;
+
+    [SerializeField] private float attackHorizontalSpeed = 6f;
+
+    [SerializeField] private float attackFallMultiplier = 2f;
+
+
+    // =====================================================
+    // ATTACK RESULT
+    // =====================================================
+
+    [Header("Attack Result")]
+    [SerializeField] private float attackResultDisplayTime = 0.3f;
+
+
+    // =====================================================
+    // COOLDOWN
+    // =====================================================
+
+    [Header("Cooldown")]
+    [SerializeField] private float cooldownTime = 1.5f;
+
+
+    // =====================================================
+    // GROUND
+    // =====================================================
+
+    [Header("Ground Detection")]
+    [SerializeField] private LayerMask groundLayer;
+
+    [SerializeField] private float groundCheckRadius = 0.15f;
+
+
+    // =====================================================
+    // VISUAL
+    // =====================================================
+
+    [Header("Visual")]
+
+    [Tooltip("Active si le sprite regarde naturellement vers la droite.")]
+    [SerializeField] private bool spriteFacesRight = true;
+
+
+    // =====================================================
+    // DEBUG
+    // =====================================================
+
+    [Header("Debug")]
+    [SerializeField] private bool showGizmos = true;
+
+
+    // =====================================================
+    // STATES
+    // =====================================================
+
+    public enum EnemyState
+    {
+        Search,
+        EngageJump,
+        Chase,
+        ChargeAttack,
+        AttackJump,
+        AttackHit,
+        AttackMiss,
+        Cooldown
+    }
+
+
+    [Header("Current State - Debug")]
+    [SerializeField] private EnemyState currentState =
+        EnemyState.Search;
+
+
+    public EnemyState CurrentState
+    {
+        get
+        {
+            return currentState;
+        }
+    }
+
+
+    // =====================================================
+    // PRIVATE
+    // =====================================================
+
+    private Transform player;
+
+    private int searchDirection = 1;
+
+    private bool isGrounded;
+
+
+    // =====================================================
+    // GRAVITY
+    // =====================================================
+
+    private float normalGravityScale;
+
+    private float engageGravityScale;
+
+    private float attackGravityScale;
+
+
+    // =====================================================
+    // ENGAGE
+    // =====================================================
+
+    private bool engageHasLeftGround;
+
+
+    // =====================================================
+    // ATTACK
+    // =====================================================
+
+    private float attackJumpVelocity;
+
+    private bool attackHasLeftGround;
+
+    private bool attackHitPlayer;
+
+    private float attackChargeTimer;
+
+
+    // =====================================================
+    // RESULT
+    // =====================================================
+
+    private float attackResultTimer;
+
+
+    // =====================================================
+    // COOLDOWN
+    // =====================================================
+
+    private float cooldownTimer;
+
+
+    // =====================================================
+    // UNITY
+    // =====================================================
+
+    private void Awake()
+    {
+        if (rb == null)
+        {
+            rb =
+                GetComponent<Rigidbody2D>();
+        }
+
+
+        deathController =
+            GetComponent<EnemyDeathController>();
+
+
+        normalGravityScale =
+            rb.gravityScale;
+
+
+        if (visualTransform == null)
+        {
+            visualTransform =
+                transform;
+        }
+
+
+        searchDirection =
+            startingDirection ==
+            StartDirection.Right
+                ? 1
+                : -1;
+
+
+        CalculateJumpValues();
+    }
+
+
+    private void Start()
+    {
+        FindPlayer();
+
+        EnterSearch();
+    }
+
+
+    private void Update()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        CheckGround();
+
+
+        if (player == null)
+        {
+            FindPlayer();
+        }
+
+
+        switch (currentState)
+        {
+            case EnemyState.Search:
+
+                UpdateSearch();
+                break;
+
+
+            case EnemyState.EngageJump:
+
+                UpdateEngageJump();
+                break;
+
+
+            case EnemyState.Chase:
+
+                UpdateChase();
+                break;
+
+
+            case EnemyState.ChargeAttack:
+
+                UpdateAttackCharge();
+                break;
+
+
+            case EnemyState.AttackJump:
+
+                UpdateAttackJump();
+                break;
+
+
+            case EnemyState.AttackHit:
+
+                UpdateAttackResult();
+                break;
+
+
+            case EnemyState.AttackMiss:
+
+                UpdateAttackResult();
+                break;
+
+
+            case EnemyState.Cooldown:
+
+                UpdateCooldown();
+                break;
+        }
+    }
+
+
+    private void FixedUpdate()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        switch (currentState)
+        {
+            case EnemyState.Search:
+
+                MoveSearch();
+                break;
+
+
+            case EnemyState.Chase:
+
+                MoveTowardsPlayer();
+                break;
+
+
+            case EnemyState.ChargeAttack:
+
+                StopHorizontalMovement();
+                break;
+
+
+            case EnemyState.AttackHit:
+
+                StopHorizontalMovement();
+                break;
+
+
+            case EnemyState.AttackMiss:
+
+                StopHorizontalMovement();
+                break;
+
+
+            case EnemyState.Cooldown:
+
+                StopHorizontalMovement();
+                break;
+        }
+
+
+        ApplyJumpGravity();
+    }
+
+
+    // =====================================================
+    // DEATH
+    // =====================================================
+
+    private bool IsDead()
+    {
+        return
+            deathController != null &&
+            deathController.DeathStarted;
+    }
+
+
+    // =====================================================
+    // STATE
+    // =====================================================
+
+    private void SetState(
+        EnemyState newState
+    )
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        currentState =
+            newState;
+    }
+
+
+    // =====================================================
+    // PLAYER
+    // =====================================================
+
+    private void FindPlayer()
+    {
+        GameObject playerObject =
+            GameObject.FindGameObjectWithTag(
+                playerTag
+            );
+
+
+        if (playerObject != null)
+        {
+            player =
+                playerObject.transform;
+        }
+    }
+
+
+    // =====================================================
+    // SEARCH
+    // =====================================================
+
+    private void EnterSearch()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        SetState(
+            EnemyState.Search
+        );
+
+
+        rb.gravityScale =
+            normalGravityScale;
+
+
+        attackHasLeftGround =
+            false;
+
+        engageHasLeftGround =
+            false;
+
+        attackHitPlayer =
+            false;
+
+
+        UpdateFacing(
+            searchDirection
+        );
+    }
+
+
+    private void UpdateSearch()
+    {
+        if (player == null)
+        {
+            return;
+        }
+
+
+        Vector2 enemyPosition =
+            transform.position;
+
+
+        Vector2 playerPosition =
+            player.position;
+
+
+        Vector2 directionToPlayer =
+            playerPosition -
+            enemyPosition;
+
+
+        // =================================================
+        // PLAYER BELOW
+        // =================================================
+
+        if (directionToPlayer.y < 0f)
+        {
+            return;
+        }
+
+
+        // =================================================
+        // UPPER HALF-CIRCLE
+        // =================================================
+
+        float distanceSquared =
+            directionToPlayer.sqrMagnitude;
+
+
+        float detectionDistanceSquared =
+            detectionDistance *
+            detectionDistance;
+
+
+        if (
+            distanceSquared <=
+            detectionDistanceSquared
+        )
+        {
+            StartEngageJump();
+        }
+    }
+
+
+    private void MoveSearch()
+    {
+        /*
+         * Le mob continue dans sa direction
+         * jusqu'à rencontrer un mur de patrouille.
+         */
+        rb.linearVelocity =
+            new Vector2(
+                searchDirection *
+                searchMoveSpeed,
+
+                rb.linearVelocity.y
+            );
+
+
+        UpdateFacing(
+            searchDirection
+        );
+    }
+
+
+    // =====================================================
+    // PATROL WALL
+    // =====================================================
+
+    private bool IsPatrolWall(
+        GameObject touchedObject
+    )
+    {
+        if (touchedObject == null)
+        {
+            return false;
+        }
+
+
+        if (
+            touchedObject.CompareTag(
+                patrolWallTag
+            )
+        )
+        {
+            return true;
+        }
+
+
+        Transform current =
+            touchedObject.transform.parent;
+
+
+        while (current != null)
+        {
+            if (
+                current.CompareTag(
+                    patrolWallTag
+                )
+            )
+            {
+                return true;
+            }
+
+
+            current =
+                current.parent;
+        }
+
+
+        return false;
+    }
+
+
+    private Transform GetPatrolWallTransform(
+        GameObject touchedObject
+    )
+    {
+        if (touchedObject == null)
+        {
+            return null;
+        }
+
+
+        Transform current =
+            touchedObject.transform;
+
+
+        while (current != null)
+        {
+            if (
+                current.CompareTag(
+                    patrolWallTag
+                )
+            )
+            {
+                return current;
+            }
+
+
+            current =
+                current.parent;
+        }
+
+
+        return null;
+    }
+
+
+    private void HandlePatrolWall(
+        GameObject patrolWall
+    )
+    {
+        if (patrolWall == null)
+        {
+            return;
+        }
+
+
+        Transform wallTransform =
+            GetPatrolWallTransform(
+                patrolWall
+            );
+
+
+        if (wallTransform == null)
+        {
+            return;
+        }
+
+
+        float wallX =
+            wallTransform.position.x;
+
+
+        float enemyX =
+            transform.position.x;
+
+
+        // =================================================
+        // WALL ON RIGHT
+        // =================================================
+
+        if (
+            wallX >
+            enemyX + 0.01f
+        )
+        {
+            searchDirection =
+                -1;
+        }
+
+        // =================================================
+        // WALL ON LEFT
+        // =================================================
+
+        else if (
+            wallX <
+            enemyX - 0.01f
+        )
+        {
+            searchDirection =
+                1;
+        }
+
+        // =================================================
+        // SAME CENTER
+        // =================================================
+
+        else
+        {
+            if (
+                rb.linearVelocity.x >
+                0.01f
+            )
+            {
+                searchDirection =
+                    -1;
+            }
+            else if (
+                rb.linearVelocity.x <
+                -0.01f
+            )
+            {
+                searchDirection =
+                    1;
+            }
+        }
+
+
+        // =================================================
+        // SEARCH MOVEMENT
+        // =================================================
+
+        if (
+            currentState ==
+            EnemyState.Search
+        )
+        {
+            rb.linearVelocity =
+                new Vector2(
+                    searchDirection *
+                    searchMoveSpeed,
+
+                    rb.linearVelocity.y
+                );
+
+
+            UpdateFacing(
+                searchDirection
+            );
+        }
+    }
+
+
+    // =====================================================
+    // ENGAGE JUMP
+    // =====================================================
+
+    private void StartEngageJump()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        SetState(
+            EnemyState.EngageJump
+        );
+
+
+        engageHasLeftGround =
+            false;
+
+
+        rb.linearVelocity =
+            Vector2.zero;
+
+
+        float engageGravity =
+            (
+                engageJumpSpeed *
+                engageJumpSpeed
+            )
+            /
+            (
+                2f *
+                engageJumpHeight
+            );
+
+
+        engageGravityScale =
+            engageGravity /
+            Mathf.Abs(
+                Physics2D.gravity.y
+            );
+
+
+        rb.gravityScale =
+            engageGravityScale;
+
+
+        rb.linearVelocity =
+            new Vector2(
+                0f,
+                engageJumpSpeed
+            );
+    }
+
+
+    private void UpdateEngageJump()
+    {
+        if (!isGrounded)
+        {
+            engageHasLeftGround =
+                true;
+        }
+
+
+        if (
+            engageHasLeftGround &&
+            isGrounded &&
+            rb.linearVelocity.y <= 0.1f
+        )
+        {
+            EnterChase();
+        }
+    }
+
+
+    // =====================================================
+    // CHASE
+    // =====================================================
+
+    private void EnterChase()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        SetState(
+            EnemyState.Chase
+        );
+
+
+        rb.gravityScale =
+            normalGravityScale;
+    }
+
+
+    private void UpdateChase()
+    {
+        if (player == null)
+        {
+            EnterSearch();
+            return;
+        }
+
+
+        float horizontalDistance =
+            Mathf.Abs(
+                player.position.x -
+                transform.position.x
+            );
+
+
+        if (
+            horizontalDistance <=
+            attackStartDistance
+        )
+        {
+            StartAttackCharge();
+        }
+    }
+
+
+    private void MoveTowardsPlayer()
+    {
+        if (player == null)
+        {
+            return;
+        }
+
+
+        float direction =
+            Mathf.Sign(
+                player.position.x -
+                transform.position.x
+            );
+
+
+        if (
+            Mathf.Abs(direction) <
+            0.01f
+        )
+        {
+            direction =
+                searchDirection;
+        }
+
+
+        rb.linearVelocity =
+            new Vector2(
+                direction *
+                chaseMoveSpeed,
+
+                rb.linearVelocity.y
+            );
+
+
+        UpdateFacing(
+            direction
+        );
+    }
+
+
+    // =====================================================
+    // ATTACK CHARGE
+    // =====================================================
+
+    private void StartAttackCharge()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        SetState(
+            EnemyState.ChargeAttack
+        );
+
+
+        attackChargeTimer =
+            attackChargeTime;
+
+
+        StopHorizontalMovement();
+    }
+
+
+    private void UpdateAttackCharge()
+    {
+        StopHorizontalMovement();
+
+
+        if (player != null)
+        {
+            float direction =
+                Mathf.Sign(
+                    player.position.x -
+                    transform.position.x
+                );
+
+
+            UpdateFacing(
+                direction
+            );
+        }
+
+
+        attackChargeTimer -=
+            Time.deltaTime;
+
+
+        if (
+            attackChargeTimer <= 0f
+        )
+        {
+            StartAttackJump();
+        }
+    }
+
+
+    // =====================================================
+    // ATTACK JUMP
+    // =====================================================
+
+    private void StartAttackJump()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        SetState(
+            EnemyState.AttackJump
+        );
+
+
+        attackHasLeftGround =
+            false;
+
+
+        attackHitPlayer =
+            false;
+
+
+        rb.gravityScale =
+            attackGravityScale;
+
+
+        float direction =
+            searchDirection;
+
+
+        if (player != null)
+        {
+            float playerDirection =
+                Mathf.Sign(
+                    player.position.x -
+                    transform.position.x
+                );
+
+
+            if (
+                Mathf.Abs(playerDirection) >
+                0.01f
+            )
+            {
+                direction =
+                    playerDirection;
+            }
+        }
+
+
+        UpdateFacing(
+            direction
+        );
+
+
+        rb.linearVelocity =
+            new Vector2(
+                direction *
+                attackHorizontalSpeed,
+
+                attackJumpVelocity
+            );
+    }
+
+
+    private void UpdateAttackJump()
+    {
+        if (!isGrounded)
+        {
+            attackHasLeftGround =
+                true;
+        }
+
+
+        if (
+            attackHasLeftGround &&
+            isGrounded &&
+            rb.linearVelocity.y <= 0.1f
+        )
+        {
+            if (!attackHitPlayer)
+            {
+                StartAttackMiss();
+            }
+        }
+    }
+
+
+    // =====================================================
+    // ATTACK HIT
+    // =====================================================
+
+    private void StartAttackHit()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        if (
+            currentState !=
+            EnemyState.AttackJump
+        )
+        {
+            return;
+        }
+
+
+        attackHitPlayer =
+            true;
+
+
+        SetState(
+            EnemyState.AttackHit
+        );
+
+
+        attackResultTimer =
+            attackResultDisplayTime;
+
+
+        StopHorizontalMovement();
+
+
+        rb.gravityScale =
+            normalGravityScale;
+    }
+
+
+    // =====================================================
+    // ATTACK MISS
+    // =====================================================
+
+    private void StartAttackMiss()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        if (
+            currentState !=
+            EnemyState.AttackJump
+        )
+        {
+            return;
+        }
+
+
+        SetState(
+            EnemyState.AttackMiss
+        );
+
+
+        attackResultTimer =
+            attackResultDisplayTime;
+
+
+        StopHorizontalMovement();
+
+
+        rb.gravityScale =
+            normalGravityScale;
+    }
+
+
+    // =====================================================
+    // ATTACK RESULT
+    // =====================================================
+
+    private void UpdateAttackResult()
+    {
+        if (!isGrounded)
+        {
+            return;
+        }
+
+
+        StopHorizontalMovement();
+
+
+        attackResultTimer -=
+            Time.deltaTime;
+
+
+        if (
+            attackResultTimer <= 0f
+        )
+        {
+            StartCooldown();
+        }
+    }
+
+
+    // =====================================================
+    // COOLDOWN
+    // =====================================================
+
+    private void StartCooldown()
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        SetState(
+            EnemyState.Cooldown
+        );
+
+
+        cooldownTimer =
+            cooldownTime;
+
+
+        rb.gravityScale =
+            normalGravityScale;
+
+
+        StopHorizontalMovement();
+    }
+
+
+    private void UpdateCooldown()
+    {
+        StopHorizontalMovement();
+
+
+        cooldownTimer -=
+            Time.deltaTime;
+
+
+        if (
+            cooldownTimer <= 0f
+        )
+        {
+            EnterSearch();
+        }
+    }
+
+
+    // =====================================================
+    // GRAVITY
+    // =====================================================
+
+    private void ApplyJumpGravity()
+    {
+        if (
+            currentState ==
+            EnemyState.EngageJump
+        )
+        {
+            rb.gravityScale =
+                engageGravityScale;
+
+            return;
+        }
+
+
+        if (
+            currentState ==
+            EnemyState.AttackJump
+        )
+        {
+            if (
+                rb.linearVelocity.y < 0f
+            )
+            {
+                rb.gravityScale =
+                    attackGravityScale *
+                    attackFallMultiplier;
+            }
+            else
+            {
+                rb.gravityScale =
+                    attackGravityScale;
+            }
+
+
+            return;
+        }
+
+
+        rb.gravityScale =
+            normalGravityScale;
+    }
+
+
+    // =====================================================
+    // COLLISIONS
+    // =====================================================
+
+    private void OnCollisionEnter2D(
+        Collision2D collision
+    )
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        CheckPlayerHit(
+            collision.gameObject
+        );
+
+
+        if (
+            IsPatrolWall(
+                collision.gameObject
+            )
+        )
+        {
+            HandlePatrolWall(
+                collision.gameObject
+            );
+        }
+    }
+
+
+    private void OnCollisionStay2D(
+        Collision2D collision
+    )
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        if (
+            IsPatrolWall(
+                collision.gameObject
+            )
+        )
+        {
+            HandlePatrolWall(
+                collision.gameObject
+            );
+        }
+    }
+
+
+    private void OnTriggerEnter2D(
+        Collider2D collision
+    )
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        CheckPlayerHit(
+            collision.gameObject
+        );
+
+
+        if (
+            IsPatrolWall(
+                collision.gameObject
+            )
+        )
+        {
+            HandlePatrolWall(
+                collision.gameObject
+            );
+        }
+    }
+
+
+    private void OnTriggerStay2D(
+        Collider2D collision
+    )
+    {
+        if (IsDead())
+        {
+            return;
+        }
+
+
+        if (
+            IsPatrolWall(
+                collision.gameObject
+            )
+        )
+        {
+            HandlePatrolWall(
+                collision.gameObject
+            );
+        }
+    }
+
+
+    // =====================================================
+    // PLAYER HIT
+    // =====================================================
+
+    private void CheckPlayerHit(
+        GameObject touchedObject
+    )
+    {
+        if (
+            currentState !=
+            EnemyState.AttackJump
+        )
+        {
+            return;
+        }
+
+
+        if (touchedObject == null)
+        {
+            return;
+        }
+
+
+        bool isPlayer =
+            touchedObject.CompareTag(
+                playerTag
+            );
+
+
+        if (!isPlayer)
+        {
+            Transform root =
+                touchedObject.transform.root;
+
+
+            if (root != null)
+            {
+                isPlayer =
+                    root.CompareTag(
+                        playerTag
+                    );
+            }
+        }
+
+
+        if (isPlayer)
+        {
+            StartAttackHit();
+        }
+    }
+
+
+    // =====================================================
+    // GROUND
+    // =====================================================
+
+    private void CheckGround()
+    {
+        if (groundCheck == null)
+        {
+            isGrounded =
+                false;
+
+            return;
+        }
+
+
+        isGrounded =
+            Physics2D.OverlapCircle(
+                groundCheck.position,
+                groundCheckRadius,
+                groundLayer
+            );
+    }
+
+
+    // =====================================================
+    // JUMP CALCULATION
+    // =====================================================
+
+    private void CalculateJumpValues()
+    {
+        float attackGravity =
+            (
+                2f *
+                attackJumpHeight
+            )
+            /
+            Mathf.Pow(
+                attackTimeToJumpApex,
+                2f
+            );
+
+
+        attackJumpVelocity =
+            attackGravity *
+            attackTimeToJumpApex;
+
+
+        attackGravityScale =
+            attackGravity /
+            Mathf.Abs(
+                Physics2D.gravity.y
+            );
+    }
+
+
+    // =====================================================
+    // MOVEMENT
+    // =====================================================
+
+    private void StopHorizontalMovement()
+    {
+        rb.linearVelocity =
+            new Vector2(
+                0f,
+                rb.linearVelocity.y
+            );
+    }
+
+
+    // =====================================================
+    // FACING
+    // =====================================================
+
+    private void UpdateFacing(
+        float direction
+    )
+    {
+        if (
+            visualTransform == null ||
+            Mathf.Abs(direction) <
+            0.01f
+        )
+        {
+            return;
+        }
+
+
+        Vector3 scale =
+            visualTransform.localScale;
+
+
+        float absoluteX =
+            Mathf.Abs(
+                scale.x
+            );
+
+
+        bool shouldFaceRight =
+            direction > 0f;
+
+
+        if (spriteFacesRight)
+        {
+            scale.x =
+                shouldFaceRight
+                    ? absoluteX
+                    : -absoluteX;
+        }
+        else
+        {
+            scale.x =
+                shouldFaceRight
+                    ? -absoluteX
+                    : absoluteX;
+        }
+
+
+        visualTransform.localScale =
+            scale;
+    }
+
+
+    // =====================================================
+    // VALIDATION
+    // =====================================================
+
+    private void OnValidate()
+    {
+        searchMoveSpeed =
+            Mathf.Max(
+                0f,
+                searchMoveSpeed
+            );
+
+
+        detectionDistance =
+            Mathf.Max(
+                0.1f,
+                detectionDistance
+            );
+
+
+        engageJumpHeight =
+            Mathf.Max(
+                0.1f,
+                engageJumpHeight
+            );
+
+
+        engageJumpSpeed =
+            Mathf.Max(
+                0.1f,
+                engageJumpSpeed
+            );
+
+
+        chaseMoveSpeed =
+            Mathf.Max(
+                0f,
+                chaseMoveSpeed
+            );
+
+
+        attackStartDistance =
+            Mathf.Max(
+                0.1f,
+                attackStartDistance
+            );
+
+
+        attackChargeTime =
+            Mathf.Max(
+                0f,
+                attackChargeTime
+            );
+
+
+        attackJumpHeight =
+            Mathf.Max(
+                0.1f,
+                attackJumpHeight
+            );
+
+
+        attackTimeToJumpApex =
+            Mathf.Max(
+                0.05f,
+                attackTimeToJumpApex
+            );
+
+
+        attackHorizontalSpeed =
+            Mathf.Max(
+                0f,
+                attackHorizontalSpeed
+            );
+
+
+        attackFallMultiplier =
+            Mathf.Max(
+                1f,
+                attackFallMultiplier
+            );
+
+
+        attackResultDisplayTime =
+            Mathf.Max(
+                0f,
+                attackResultDisplayTime
+            );
+
+
+        cooldownTime =
+            Mathf.Max(
+                0f,
+                cooldownTime
+            );
+
+
+        groundCheckRadius =
+            Mathf.Max(
+                0.01f,
+                groundCheckRadius
+            );
+
+
+        if (Application.isPlaying)
+        {
+            CalculateJumpValues();
+        }
+    }
+
+
+    // =====================================================
+    // GIZMOS
+    // =====================================================
+
+    private void OnDrawGizmosSelected()
+    {
+        if (!showGizmos)
+        {
+            return;
+        }
+
+
+        DrawUpperDetectionArc();
+
+
+        Gizmos.DrawWireSphere(
+            transform.position,
+            attackStartDistance
+        );
+
+
+        if (groundCheck != null)
+        {
+            Gizmos.DrawWireSphere(
+                groundCheck.position,
+                groundCheckRadius
+            );
+        }
+    }
+
+
+    // =====================================================
+    // DETECTION GIZMO
+    // =====================================================
+
+    private void DrawUpperDetectionArc()
+    {
+        int segments =
+            32;
+
+
+        Vector3 center =
+            transform.position;
+
+
+        Vector3 previousPoint =
+            center +
+            Vector3.left *
+            detectionDistance;
+
+
+        for (
+            int i = 1;
+            i <= segments;
+            i++
+        )
+        {
+            float progress =
+                i /
+                (float)segments;
+
+
+            float angle =
+                Mathf.Lerp(
+                    180f,
+                    0f,
+                    progress
+                );
+
+
+            float radians =
+                angle *
+                Mathf.Deg2Rad;
+
+
+            Vector3 currentPoint =
+                center +
+                new Vector3(
+                    Mathf.Cos(radians) *
+                    detectionDistance,
+
+                    Mathf.Sin(radians) *
+                    detectionDistance,
+
+                    0f
+                );
+
+
+            Gizmos.DrawLine(
+                previousPoint,
+                currentPoint
+            );
+
+
+            previousPoint =
+                currentPoint;
+        }
+
+
+        Gizmos.DrawLine(
+            center +
+            Vector3.left *
+            detectionDistance,
+
+            center +
+            Vector3.right *
+            detectionDistance
+        );
+    }
+}

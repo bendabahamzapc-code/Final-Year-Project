@@ -7,6 +7,7 @@ TagManager:
   - aggripable
   - enemi
   - destructible
+  - mur patrouille
   layers:
   - Default
   - TransparentFX
@@ -17,8 +18,8 @@ TagManager:
   - Ground
   - Ladder
   - StopDash
-  - 
-  - 
+  - JumpEnemy
+  - Debris
   - 
   - 
   - 
