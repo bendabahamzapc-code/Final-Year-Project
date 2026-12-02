@@ -99,12 +99,9 @@ public class GrappleSpeedTrail : MonoBehaviour
 
     [Header("Sorting")]
 
-    [Tooltip(
-        "Décalage du Sorting Order des copies. " +
-        "1 signifie qu'elles sont juste derrière le joueur."
-    )]
+    [Tooltip("Ordre d'affichage des copies dans le Sorting Layer Default. Les valeurs négatives sont autorisées.")]
     [SerializeField]
-    private int sortingOrderBehindPlayer = 1;
+    private int orderInLayer = -1;
 
 
     // =====================================================
@@ -492,13 +489,12 @@ public class GrappleSpeedTrail : MonoBehaviour
             source.spriteSortPoint;
 
 
-        ghostRenderer.sortingLayerID =
-            source.sortingLayerID;
+        ghostRenderer.sortingLayerName =
+            "Default";
 
 
         ghostRenderer.sortingOrder =
-            source.sortingOrder -
-            sortingOrderBehindPlayer;
+            orderInLayer;
 
 
         ghostRenderer.sharedMaterial =
@@ -582,12 +578,6 @@ public class GrappleSpeedTrail : MonoBehaviour
                 backwardDriftSpeed
             );
 
-
-        sortingOrderBehindPlayer =
-            Mathf.Max(
-                0,
-                sortingOrderBehindPlayer
-            );
     }
 }
 

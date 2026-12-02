@@ -12,7 +12,7 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - PlayerTrail
   - Water
   - UI
   - Ground
@@ -44,6 +44,9 @@ TagManager:
   m_SortingLayers:
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: PlayerTrail
+    uniqueID: 3443012117
     locked: 0
   m_RenderingLayers:
   - Default
