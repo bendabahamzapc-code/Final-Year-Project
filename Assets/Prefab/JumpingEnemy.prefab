@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &743614420910361042
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5293414697839084469}
+  m_Layer: 9
+  m_Name: DustSpawnLeft
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5293414697839084469
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 743614420910361042}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.989, y: -0.4579993, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2631151958524971845}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2245743609383579976
 GameObject:
   m_ObjectHideFlags: 0
@@ -10,14 +41,18 @@ GameObject:
   m_Component:
   - component: {fileID: 2631151958524971845}
   - component: {fileID: 4741608961800199802}
+  - component: {fileID: 3805320991764471687}
   - component: {fileID: 4504727559090854703}
   - component: {fileID: 4342861341713691549}
   - component: {fileID: 7172755633256094915}
   - component: {fileID: 5169413045951488183}
+  - component: {fileID: 655504284552292690}
+  - component: {fileID: 6707210255450037438}
+  - component: {fileID: 5925858500821014923}
+  - component: {fileID: -338648086940233746}
   - component: {fileID: 4753108172479172322}
-  - component: {fileID: 6810027797881463731}
-  - component: {fileID: 663112845646856644}
   - component: {fileID: -3435067672262751211}
+  - component: {fileID: 4290690969796215978}
   m_Layer: 9
   m_Name: JumpingEnemy
   m_TagString: enemi
@@ -40,6 +75,8 @@ Transform:
   m_Children:
   - {fileID: 2158214720621702913}
   - {fileID: 7828009757112104318}
+  - {fileID: 7916665878415779681}
+  - {fileID: 5293414697839084469}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4741608961800199802
@@ -91,7 +128,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 284627d4ea1f3ee48907165d0c486c94, type: 3}
+  m_Sprite: {fileID: -2316387824340079141, guid: db0cd0e37931a0448b38bf7f19016222, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -101,6 +138,103 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!82 &3805320991764471687
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245743609383579976}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 1
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &4504727559090854703
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -172,13 +306,14 @@ MonoBehaviour:
   groundCheck: {fileID: 2158214720621702913}
   visualTransform: {fileID: 0}
   playerTag: Player
-  detectionDistance: 2.49
+  detectionDistance: 5.5
   patrolWallTag: mur patrouille
   searchMoveSpeed: 1.5
   startingDirection: 1
   engageJumpHeight: 0.8
   engageJumpSpeed: 5
   chaseMoveSpeed: 3
+  maxChaseDuration: 5
   attackStartDistance: 3
   attackChargeTime: 0.7
   attackJumpHeight: 1.8
@@ -191,9 +326,118 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   groundCheckRadius: 0.15
-  spriteFacesRight: 1
+  spriteFacesRight: 0
   showGizmos: 1
   currentState: 0
+--- !u!114 &655504284552292690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245743609383579976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 278b3fdead7d6a7449051b8aac2369c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyDamageFlash
+  enemyHealth: {fileID: 4504727559090854703}
+  spriteRenderer: {fileID: 4741608961800199802}
+  damageFlashColor: {r: 1, g: 0, b: 0, a: 1}
+  damageFlashDuration: 0.12
+  blink: 0
+  blinkInterval: 0.06
+  detectHealthDecrease: 1
+  healthMemberOverride: 
+--- !u!114 &6707210255450037438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245743609383579976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63b20480236c0504c9f5971071f4ae0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HunterJumpEnemyDust
+  groundCheck: {fileID: 2158214720621702913}
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  groundCheckRadius: 0.15
+  leftSpawnPoint: {fileID: 5293414697839084469}
+  rightSpawnPoint: {fileID: 7916665878415779681}
+  fallbackSideOffset: 0.25
+  dustOnLanding: 1
+  attackJumpDust: 1
+  dustSprite: {fileID: 21300000, guid: 66e4dfe396309dc4cb9274e187005879, type: 3}
+  dustColor: {r: 1, g: 1, b: 1, a: 1}
+  startScale: 0.8
+  endScale: 0.8
+  flipLeftDust: 1
+  sortingReference: {fileID: 4741608961800199802}
+  sortingOrderOffset: 0
+  dustMaterial: {fileID: 0}
+  lifetime: 0.35
+  horizontalSpeed: 1.5
+  upwardSpeed: 0.25
+  fadeOut: 1
+--- !u!114 &5925858500821014923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245743609383579976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97449cfd4e6ed434f8d9a718490e509e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HunterJumpEnemySFX
+  audioSource: {fileID: 3805320991764471687}
+  detectionSound: {fileID: 8300000, guid: 2b761a916bb32534792fa9f3241bf2c7, type: 3}
+  detectionVolume: 0.6
+  chargeSound: {fileID: 8300000, guid: 9e715738e46676a44991474a6801ac83, type: 3}
+  chargeVolume: 0.2
+  chaseSound: {fileID: 0}
+  chaseVolume: 0.6
+  loopChaseSound: 1
+  attackJumpSound: {fileID: 8300000, guid: fd0aef5c85f313c47aec89e8e5123190, type: 3}
+  attackJumpVolume: 0.5
+  landingSound: {fileID: 8300000, guid: 3578241a750525d40af3b8b749d6ffdf, type: 3}
+  landingVolume: 1
+  attackJumpLanding: 1
+  engageJumpLanding: 0
+  groundCheck: {fileID: 2158214720621702913}
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  groundCheckRadius: 0.15
+--- !u!114 &-338648086940233746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245743609383579976}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0155f2048c33ac741a3af4ede0eeb768, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HunterJumpEnemyAnimation
+  enemy: {fileID: 5169413045951488183}
+  animator: {fileID: 4290690969796215978}
+  deathController: {fileID: 7172755633256094915}
+  search: Search
+  engageJump: EngageJump
+  chase: Chase
+  chargeAttack: ChargeAttack
+  attackJump: AttackJump
+  attackHit: AttackHit
+  attackMiss: AttackMiss
+  cooldown: Cooldown
+  death: 
 --- !u!50 &4753108172479172322
 Rigidbody2D:
   serializedVersion: 5
@@ -221,43 +465,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!114 &6810027797881463731
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2245743609383579976}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 379f0384c04de7642a008d4861b07511, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyDamageVisual
-  spriteRenderers: []
-  damageColor: {r: 1, g: 0, b: 0, a: 1}
-  damageColorDuration: 0.1
---- !u!114 &663112845646856644
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2245743609383579976}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a35a6d51ef80bff47b1ecac13d457626, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HunterJumpEnemyVisual
-  enemyAI: {fileID: 5169413045951488183}
-  spriteRenderer: {fileID: 4741608961800199802}
-  searchSprite: {fileID: 21300000, guid: 284627d4ea1f3ee48907165d0c486c94, type: 3}
-  engageJumpSprite: {fileID: 21300000, guid: 0b409611f7da5664d98671731d8831f8, type: 3}
-  chaseSprite: {fileID: 0}
-  chargeSprite: {fileID: 21300000, guid: 13402c36b9854f34a9c4b0fd01033617, type: 3}
-  attackJumpSprite: {fileID: 21300000, guid: 115b551b4efc2af4aa70a3586f561e4e, type: 3}
-  attackHitSprite: {fileID: 21300000, guid: 115b551b4efc2af4aa70a3586f561e4e, type: 3}
-  attackMissSprite: {fileID: 21300000, guid: 115b551b4efc2af4aa70a3586f561e4e, type: 3}
-  cooldownSprite: {fileID: 21300000, guid: fa3f55e4fc94e7f41861f35e6aee506e, type: 3}
 --- !u!70 &-3435067672262751211
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -292,9 +499,62 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.009338379, y: -0.012857437}
-  m_Size: {x: 0.77557373, y: 0.83402634}
-  m_Direction: 0
+  m_Offset: {x: -0.17568326, y: -0.32539067}
+  m_Size: {x: 1.4409505, y: 0.64955527}
+  m_Direction: 1
+--- !u!95 &4290690969796215978
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2245743609383579976}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 877e4ea36d7e86c468608b997e6369ca, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!1 &4669786556242795026
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7916665878415779681}
+  m_Layer: 9
+  m_Name: DustSpawnRight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7916665878415779681
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4669786556242795026}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.661, y: -0.477, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2631151958524971845}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7217646374494098222
 GameObject:
   m_ObjectHideFlags: 0
@@ -411,7 +671,7 @@ Transform:
   m_GameObject: {fileID: 8028815312609884918}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.322, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

@@ -76,6 +76,9 @@ public class HunterJumpEnemy : MonoBehaviour
     [Header("Chase Phase")]
     [SerializeField] private float chaseMoveSpeed = 3f;
 
+    [Tooltip("Duree maximale de la poursuite en secondes avant de passer en Cooldown.")]
+    [SerializeField, Min(0f)] private float maxChaseDuration = 5f;
+
     [SerializeField] private float attackStartDistance = 1.5f;
 
 
@@ -184,6 +187,8 @@ public class HunterJumpEnemy : MonoBehaviour
 
     private int searchDirection = 1;
 
+    private float currentFacingDirection = 1f;
+
     private bool isGrounded;
 
 
@@ -206,6 +211,13 @@ public class HunterJumpEnemy : MonoBehaviour
 
 
     // =====================================================
+    // CHASE TIMER
+    // =====================================================
+
+    private float chaseElapsedTime;
+
+
+    // =====================================================
     // ATTACK
     // =====================================================
 
@@ -216,6 +228,8 @@ public class HunterJumpEnemy : MonoBehaviour
     private bool attackHitPlayer;
 
     private float attackChargeTimer;
+
+    private float lockedAttackDirection = 1f;
 
 
     // =====================================================
@@ -845,6 +859,9 @@ public class HunterJumpEnemy : MonoBehaviour
         );
 
 
+        chaseElapsedTime = 0f;
+
+
         rb.gravityScale =
             normalGravityScale;
     }
@@ -855,6 +872,15 @@ public class HunterJumpEnemy : MonoBehaviour
         if (player == null)
         {
             EnterSearch();
+            return;
+        }
+
+
+        chaseElapsedTime += Time.deltaTime;
+
+        if (chaseElapsedTime >= maxChaseDuration)
+        {
+            StartCooldown();
             return;
         }
 
@@ -937,6 +963,22 @@ public class HunterJumpEnemy : MonoBehaviour
             attackChargeTime;
 
 
+        // Capture la direction une seule fois, au debut de la charge.
+        lockedAttackDirection = currentFacingDirection;
+
+        if (player != null)
+        {
+            float horizontalOffset = player.position.x - transform.position.x;
+
+            if (Mathf.Abs(horizontalOffset) > 0.01f)
+            {
+                lockedAttackDirection = Mathf.Sign(horizontalOffset);
+            }
+        }
+
+        UpdateFacing(lockedAttackDirection);
+
+
         StopHorizontalMovement();
     }
 
@@ -946,19 +988,8 @@ public class HunterJumpEnemy : MonoBehaviour
         StopHorizontalMovement();
 
 
-        if (player != null)
-        {
-            float direction =
-                Mathf.Sign(
-                    player.position.x -
-                    transform.position.x
-                );
-
-
-            UpdateFacing(
-                direction
-            );
-        }
+        // Ne suit plus la position du joueur pendant la charge.
+        UpdateFacing(lockedAttackDirection);
 
 
         attackChargeTimer -=
@@ -1003,28 +1034,9 @@ public class HunterJumpEnemy : MonoBehaviour
             attackGravityScale;
 
 
+        // Le saut utilise la direction verrouillee au debut de la charge.
         float direction =
-            searchDirection;
-
-
-        if (player != null)
-        {
-            float playerDirection =
-                Mathf.Sign(
-                    player.position.x -
-                    transform.position.x
-                );
-
-
-            if (
-                Mathf.Abs(playerDirection) >
-                0.01f
-            )
-            {
-                direction =
-                    playerDirection;
-            }
-        }
+            lockedAttackDirection;
 
 
         UpdateFacing(
@@ -1512,6 +1524,9 @@ public class HunterJumpEnemy : MonoBehaviour
         }
 
 
+        currentFacingDirection = Mathf.Sign(direction);
+
+
         Vector3 scale =
             visualTransform.localScale;
 
@@ -1585,6 +1600,13 @@ public class HunterJumpEnemy : MonoBehaviour
             Mathf.Max(
                 0f,
                 chaseMoveSpeed
+            );
+
+
+        maxChaseDuration =
+            Mathf.Max(
+                0f,
+                maxChaseDuration
             );
 
 
