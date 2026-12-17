@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(100)]
 [RequireComponent(typeof(Player), typeof(Rigidbody2D))]
 public class PlayerWalkAnimation : MonoBehaviour
 {
@@ -34,6 +35,10 @@ public class PlayerWalkAnimation : MonoBehaviour
     private Rigidbody2D rb;
     private PlayerHealth playerHealth;
     private static readonly int IsWalking = Animator.StringToHash("IsWalking");
+    private static readonly int IsJumping = Animator.StringToHash("IsJumping");
+    private bool jumping;
+    private bool jumpLeftGround;
+    private float previousVerticalSpeed;
 
     private void Awake()
     {
@@ -63,7 +68,42 @@ public class PlayerWalkAnimation : MonoBehaviour
             PlayDamageFlash();
         wasKnockedBack = knockedBack;
 
-        animator.SetBool(IsWalking, grounded && moving && !grappling && !knockedBack);
+        UpdateJumpAnimation(grounded, grappling, knockedBack);
+        animator.SetBool(IsWalking, grounded && moving && !grappling && !knockedBack && !jumping);
+    }
+
+    private void UpdateJumpAnimation(bool grounded, bool grappling, bool knockedBack)
+    {
+        float verticalSpeed = rb.linearVelocity.y;
+        bool jumpPressed = GameInput.Instance != null && GameInput.Instance.JumpPressedThisFrame;
+        // Le grappin accroche masque sa ligne mais conserve une gravite nulle.
+        bool grappleActive = grappling || rb.gravityScale <= 0f;
+        bool launched = player.isActiveAndEnabled && jumpPressed && verticalSpeed > 0f
+            && (grounded || verticalSpeed > previousVerticalSpeed + 0.01f);
+
+        if (!player.isActiveAndEnabled || knockedBack || grappleActive)
+        {
+            jumping = false;
+            jumpLeftGround = false;
+        }
+        else if (launched)
+        {
+            jumping = true;
+            jumpLeftGround = !grounded;
+        }
+        else if (jumping)
+        {
+            if (!grounded)
+                jumpLeftGround = true;
+            if (grounded && (jumpLeftGround || verticalSpeed <= 0f))
+            {
+                jumping = false;
+                jumpLeftGround = false;
+            }
+        }
+
+        previousVerticalSpeed = verticalSpeed;
+        animator.SetBool(IsJumping, jumping);
     }
 
     private void LateUpdate()
@@ -141,7 +181,13 @@ public class PlayerWalkAnimation : MonoBehaviour
     {
         StopDamageFlash();
         wasKnockedBack = false;
+        jumping = false;
+        jumpLeftGround = false;
+        previousVerticalSpeed = 0f;
         if (animator != null)
+        {
             animator.SetBool(IsWalking, false);
+            animator.SetBool(IsJumping, false);
+        }
     }
 }
