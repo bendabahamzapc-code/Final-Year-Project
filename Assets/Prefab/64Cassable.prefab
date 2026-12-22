@@ -281,6 +281,58 @@ MonoBehaviour:
   destructionAnimationPrefab: {fileID: 7933133844743891816, guid: 473052678478b1746acf33e45704b9f2, type: 3}
   destructionAnimationSpawnPoint: {fileID: 1307545799080640983}
   destructionAnimationLifetime: 1
+  dropCoin: 1
+  dropCoinsOnHit: 1
+  coinsPerHit: 1
+  maximumCoinsPerObject: 0
+  coinPrefab: {fileID: 1673686825080134312, guid: dcbd9f580996f864bb5b6b9ab7af5d87, type: 3}
+  coinAmount: 1
+  spawnOffsetY: 0.2
+  coinControlA: {x: 0, y: 1.5}
+  coinControlB: {x: 0.8, y: 1.5}
+  coinEnd: {x: 0.8, y: -0.2}
+  coinPathDuration: 0.65
+  coinDescentSpeed: 3
+  coinMaxDescent: 20
+  coinSceneryLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  showCoinTrajectory: 1
+  coinContinueUntilGround: 1
+  coinContinuationSpeed: 12
+  coinMaxContinuationDistance: 20
+  hitCoinSpawnOffset: {x: 0, y: 0.2}
+  hitCoinControlA: {x: 0, y: 0.8}
+  hitCoinControlB: {x: -0.8, y: 0.8}
+  hitCoinEnd: {x: -0.8, y: -0.2}
+  hitCoinPathDuration: 0.45
+  hitCoinDescentSpeed: 3
+  hitCoinMaxDescent: 20
+  showHitCoinTrajectory: 1
+  hitCoinContinueUntilGround: 1
+  hitCoinContinuationSpeed: 12
+  hitCoinMaxContinuationDistance: 20
+  hitCoinTrajectories:
+  - spawnOffset: {x: 0, y: 0}
+    controlA: {x: 0.6, y: 1.5}
+    controlB: {x: -3.5, y: 5.5}
+    end: {x: -4.1, y: -0.4}
+    pathDuration: 0.4
+    descentSpeed: 3
+    maxDescent: 20
+    continueUntilGround: 1
+    continuationSpeed: 3
+    maxContinuationDistance: 20
+  - spawnOffset: {x: 0, y: 0}
+    controlA: {x: 2, y: 5.5}
+    controlB: {x: 3, y: 1}
+    end: {x: 3.2, y: -0.3}
+    pathDuration: 0.4
+    descentSpeed: 3
+    maxDescent: 20
+    continueUntilGround: 1
+    continuationSpeed: 3
+    maxContinuationDistance: 20
 --- !u!1 &7435666863346268776
 GameObject:
   m_ObjectHideFlags: 0

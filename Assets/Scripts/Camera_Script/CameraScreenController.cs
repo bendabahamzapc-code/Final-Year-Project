@@ -221,6 +221,25 @@ public class CameraScreenController : MonoBehaviour
         }
     }
 
+    public void SnapAfterHazardRespawn(Transform point)
+{
+    if (point != null)
+    {
+        transform.position = new Vector3(
+            point.position.x,
+            point.position.y,
+            transform.position.z
+        );
+    }
+
+    targetPosition = transform.position;
+    fixedY = transform.position.y;
+    fixedZ = transform.position.z;
+
+    StopScreenTransition();
+}
+
+
     private void OnDisable()
     {
         Time.timeScale = 1f;

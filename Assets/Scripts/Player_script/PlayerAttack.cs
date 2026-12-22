@@ -7,6 +7,20 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private float attackCooldown = 0.4f;
     [SerializeField] private float attackDuration = 0.15f;
 
+    [Header("Attack Recoil Settings")]
+    [SerializeField] private bool enableAttackRecoil = true;
+    [SerializeField, Min(0f)] private float recoilSpeed = 3f;
+    [SerializeField, Min(0f)] private float recoilDuration = 0.1f;
+    private int attackDirection = 1;
+    private bool recoilUsed;
+
+    public void NotifyEnemyHit()
+    {
+        if (!isAttacking || recoilUsed || !enableAttackRecoil || player == null) return;
+        recoilUsed = true;
+        player.StartAttackRecoil(-attackDirection, recoilSpeed, recoilDuration);
+    }
+
     [Header("Attack Hitbox")]
     [SerializeField] private GameObject attackHitbox;
     [SerializeField] private Transform attackOrigin;
@@ -21,6 +35,8 @@ public class PlayerAttack : MonoBehaviour
     private float attackTimer;
 
     private bool isAttacking;
+
+    public event System.Action OnAttackStarted;
 
     private int facingDirection = 1;
 
@@ -141,6 +157,8 @@ public class PlayerAttack : MonoBehaviour
         }
 
         isAttacking = true;
+        attackDirection = facingDirection;
+        recoilUsed = false;
 
         attackTimer =
             attackDuration;
@@ -169,6 +187,12 @@ public class PlayerAttack : MonoBehaviour
         attackHitbox.transform.position =
             hitboxPosition;
 
+        // Retourne le sprite et le collider ensemble,
+        // sans modifier les dimensions de la hitbox.
+        Vector3 hitboxScale = attackHitbox.transform.localScale;
+        hitboxScale.x = Mathf.Abs(hitboxScale.x) * facingDirection;
+        attackHitbox.transform.localScale = hitboxScale;
+
         PlayerAttackHitbox hitboxScript =
             attackHitbox.GetComponent<PlayerAttackHitbox>();
 
@@ -182,6 +206,7 @@ public class PlayerAttack : MonoBehaviour
         }
 
         attackHitbox.SetActive(true);
+        OnAttackStarted?.Invoke();
     }
 
     private void EndAttack()

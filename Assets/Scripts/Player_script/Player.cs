@@ -140,6 +140,30 @@ public class Player : MonoBehaviour
 
     private bool horizontalMovementLocked;
 
+    private float attackRecoilRemaining;
+    private float attackRecoilVelocity;
+    private bool attackRecoilNeedsStop;
+
+    public void StartAttackRecoil(int direction, float speed, float duration)
+    {
+        if (!isActiveAndEnabled || rb == null || hazardRespawnLocked ||
+            isHooked || isBeingPulled || isGrapleFlying ||
+            (playerHealth != null && (playerHealth.IsKnockedBack || playerHealth.IsDead)))
+            return;
+
+        if (speed <= 0f || duration <= 0f || direction == 0) return;
+        attackRecoilVelocity = Mathf.Sign(direction) * speed;
+        attackRecoilRemaining = duration;
+        attackRecoilNeedsStop = false;
+    }
+
+    private void ClearAttackRecoil()
+    {
+        attackRecoilRemaining = 0f;
+        attackRecoilNeedsStop = false;
+    }
+
+
 
     // =====================================================
     // LANDING
@@ -217,6 +241,11 @@ public class Player : MonoBehaviour
     }
 
 
+    private void OnDisable()
+    {
+        ClearAttackRecoil();
+    }
+
     private void Start()
     {
         CalculateJumpValues();
@@ -249,6 +278,7 @@ public class Player : MonoBehaviour
 
     private void Update()
     {
+        if (hazardRespawnLocked) return;
         moveInput =
             ReadHorizontalInput();
 
@@ -279,6 +309,10 @@ public class Player : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (hazardRespawnLocked || isHooked || isBeingPulled || isGrapleFlying ||
+            (playerHealth != null && (playerHealth.IsKnockedBack || playerHealth.IsDead)))
+            ClearAttackRecoil();
+        if (hazardRespawnLocked) return;
         if (
             playerHealth != null &&
             playerHealth.IsKnockedBack
@@ -333,6 +367,21 @@ public class Player : MonoBehaviour
             PullPlayerToGrapplePoint();
 
             return;
+        }
+
+        if (attackRecoilRemaining > 0f)
+        {
+            float step = Mathf.Min(attackRecoilRemaining, Time.fixedDeltaTime);
+            rb.linearVelocity = new Vector2(attackRecoilVelocity * step / Time.fixedDeltaTime, rb.linearVelocity.y);
+            attackRecoilRemaining = Mathf.Max(0f, attackRecoilRemaining - step);
+            attackRecoilNeedsStop = true;
+            ApplyBetterFall();
+            return;
+        }
+        if (attackRecoilNeedsStop)
+        {
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+            attackRecoilNeedsStop = false;
         }
 
         Move();
@@ -1577,6 +1626,26 @@ public class Player : MonoBehaviour
     // =====================================================
     // PUBLIC
     // =====================================================
+
+    private bool hazardRespawnLocked;
+
+    public void SetHazardRespawnLocked(bool locked)
+    {
+        hazardRespawnLocked = locked;
+        if (locked)
+        {
+            ClearAttackRecoil();
+            CancelGrapple();
+            moveInput = 0f;
+            coyoteTimeCounter = 0f;
+            groundCheckDisableCounter = 0f;
+            waitingForLandingSFX = false;
+        }
+        else
+        {
+            CheckGround();
+        }
+    }
 
     public bool IsGrounded()
     {

@@ -91,6 +91,95 @@ public class DestructibleDamageEffects : MonoBehaviour
     [SerializeField] private Transform destructionAnimationSpawnPoint;
     [SerializeField] private float destructionAnimationLifetime = 1f;
 
+    [Header("Coin Drop Settings")]
+    [SerializeField] private bool dropCoin = false;
+    [SerializeField] private bool dropCoinsOnHit = false;
+    [SerializeField, Min(1)] private int coinsPerHit = 1;
+    [Tooltip("0 = aucune limite. La limite inclut les pieces de destruction.")]
+    [SerializeField, Min(0)] private int maximumCoinsPerObject = 0;
+    private int spawnedCoinCount;
+    [SerializeField] private CoinPickup coinPrefab;
+    [SerializeField, Min(1)] private int coinAmount = 1;
+    [SerializeField] private float spawnOffsetY = 0.2f;
+    [Header("Coin Trajectory On Destruction (world offsets)")]
+    [SerializeField] private Vector2 coinControlA = new Vector2(0f, 1.5f);
+    [SerializeField] private Vector2 coinControlB = new Vector2(0.8f, 1.5f);
+    [SerializeField] private Vector2 coinEnd = new Vector2(0.8f, -0.2f);
+    [SerializeField, Min(0.02f)] private float coinPathDuration = 0.65f;
+    [SerializeField, Min(0.01f)] private float coinDescentSpeed = 3f;
+    [SerializeField, Min(0f)] private float coinMaxDescent = 20f;
+    [SerializeField] private LayerMask coinSceneryLayers;
+    [SerializeField] private bool showCoinTrajectory = true;
+    [SerializeField] private bool coinContinueUntilGround = true;
+    [SerializeField, Min(0.01f)] private float coinContinuationSpeed = 3f;
+    [SerializeField, Min(0f)] private float coinMaxContinuationDistance = 20f;
+
+    [Header("Coin Trajectory On Hit (world offsets)")]
+    [SerializeField] private Vector2 hitCoinSpawnOffset = new Vector2(0f, 0.2f);
+    [SerializeField] private Vector2 hitCoinControlA = new Vector2(0f, 0.8f);
+    [SerializeField] private Vector2 hitCoinControlB = new Vector2(-0.8f, 0.8f);
+    [SerializeField] private Vector2 hitCoinEnd = new Vector2(-0.8f, -0.2f);
+    [SerializeField, Min(0.02f)] private float hitCoinPathDuration = 0.45f;
+    [SerializeField, Min(0.01f)] private float hitCoinDescentSpeed = 3f;
+    [SerializeField, Min(0f)] private float hitCoinMaxDescent = 20f;
+    [SerializeField] private bool showHitCoinTrajectory = true;
+    [SerializeField] private bool hitCoinContinueUntilGround = true;
+    [SerializeField, Min(0.01f)] private float hitCoinContinuationSpeed = 3f;
+    [SerializeField, Min(0f)] private float hitCoinMaxContinuationDistance = 20f;
+
+    [Serializable]
+    private class HitCoinTrajectory
+    {
+        public Vector2 spawnOffset = new Vector2(0f, 0.2f);
+        public Vector2 controlA = new Vector2(0f, 0.8f);
+        public Vector2 controlB = new Vector2(-0.8f, 0.8f);
+        public Vector2 end = new Vector2(-0.8f, -0.2f);
+        [Min(0.02f)] public float pathDuration = 0.45f;
+        [Min(0.01f)] public float descentSpeed = 3f;
+        [Min(0f)] public float maxDescent = 20f;
+        public bool continueUntilGround = true;
+        [Min(0.01f)] public float continuationSpeed = 3f;
+        [Min(0f)] public float maxContinuationDistance = 20f;
+    }
+
+    [Header("Random Hit Coin Trajectories")]
+    [Tooltip("Empty array uses the original hit trajectory. Each entry is used once per shuffled cycle.")]
+    [SerializeField] private HitCoinTrajectory[] hitCoinTrajectories;
+    private readonly System.Collections.Generic.List<int> remainingHitPaths = new System.Collections.Generic.List<int>();
+    private int lastHitPath = -1;
+
+    private HitCoinTrajectory NextHitCoinTrajectory()
+    {
+        if (hitCoinTrajectories == null || hitCoinTrajectories.Length == 0)
+            return null;
+
+        if (remainingHitPaths.Count == 0)
+        {
+            for (int i = 0; i < hitCoinTrajectories.Length; i++)
+                if (hitCoinTrajectories[i] != null) remainingHitPaths.Add(i);
+
+            for (int i = remainingHitPaths.Count - 1; i > 0; i--)
+            {
+                int j = UnityEngine.Random.Range(0, i + 1);
+                int temp = remainingHitPaths[i];
+                remainingHitPaths[i] = remainingHitPaths[j];
+                remainingHitPaths[j] = temp;
+            }
+            int last = remainingHitPaths.Count - 1;
+            if (last > 0 && remainingHitPaths[last] == lastHitPath)
+            {
+                int j = UnityEngine.Random.Range(0, last);
+                remainingHitPaths[last] = remainingHitPaths[j];
+                remainingHitPaths[j] = lastHitPath;
+            }
+        }
+        if (remainingHitPaths.Count == 0) return null;
+        int index = remainingHitPaths.Count - 1;
+        lastHitPath = remainingHitPaths[index];
+        remainingHitPaths.RemoveAt(index);
+        return hitCoinTrajectories[lastHitPath];
+    }
+
     private Coroutine shakeCoroutine;
     private Vector3 shakeRestLocalPosition;
 
@@ -142,6 +231,10 @@ public class DestructibleDamageEffects : MonoBehaviour
         if (health < lastKnownHealth)
         {
             PlayDamageEffects();
+
+            // Le coup fatal utilise uniquement le drop de destruction.
+            if (health > 0f && dropCoinsOnHit)
+                SpawnCoins(coinsPerHit, true);
 
             if (health <= 0f)
                 PlayDestructionEffects();
@@ -700,12 +793,47 @@ public class DestructibleDamageEffects : MonoBehaviour
     // DESTRUCTION
     // =====================================================
 
+    private void SpawnCoins()
+    {
+        if (!dropCoin) return;
+        SpawnCoins(coinAmount);
+    }
+
+    private void SpawnCoins(int amount, bool onHit = false)
+    {
+        if (coinPrefab == null) return;
+        if (maximumCoinsPerObject > 0)
+            amount = Mathf.Min(amount, Mathf.Max(0, maximumCoinsPerObject - spawnedCoinCount));
+        Vector3 position = transform.position + (onHit ? (Vector3)hitCoinSpawnOffset : Vector3.up * spawnOffsetY);
+        for (int i = 0; i < amount; i++)
+        {
+            HitCoinTrajectory selected = onHit ? NextHitCoinTrajectory() : null;
+            Vector3 actualPosition = selected != null ? transform.position + (Vector3)selected.spawnOffset : position;
+            CoinPickup coin = Instantiate(coinPrefab, actualPosition, Quaternion.identity);
+            spawnedCoinCount++;
+            if (selected != null)
+                coin.FollowPath(selected.controlA, selected.controlB, selected.end, selected.pathDuration,
+                    selected.descentSpeed, selected.maxDescent, coinSceneryLayers, transform,
+                    selected.continueUntilGround, selected.continuationSpeed, selected.maxContinuationDistance);
+            else if (onHit)
+                coin.FollowPath(hitCoinControlA, hitCoinControlB, hitCoinEnd, hitCoinPathDuration,
+                    hitCoinDescentSpeed, hitCoinMaxDescent, coinSceneryLayers, transform,
+                    hitCoinContinueUntilGround, hitCoinContinuationSpeed, hitCoinMaxContinuationDistance);
+            else
+                coin.FollowPath(coinControlA, coinControlB, coinEnd, coinPathDuration,
+                    coinDescentSpeed, coinMaxDescent, coinSceneryLayers, transform,
+                    coinContinueUntilGround, coinContinuationSpeed, coinMaxContinuationDistance);
+        }
+    }
+
     private void PlayDestructionEffects()
     {
         if (deathEffectsPlayed)
             return;
 
         deathEffectsPlayed = true;
+
+        SpawnCoins();
 
         SpawnParticles(
             destructionParticleCount
@@ -745,8 +873,63 @@ public class DestructibleDamageEffects : MonoBehaviour
     // TRAJECTORY PREVIEW
     // =====================================================
 
+    private bool HasCustomHitTrajectories()
+    {
+        if (hitCoinTrajectories == null) return false;
+        foreach (HitCoinTrajectory path in hitCoinTrajectories)
+            if (path != null) return true;
+        return false;
+    }
+
     private void OnDrawGizmosSelected()
     {
+        if (showCoinTrajectory && dropCoin)
+        {
+            Vector3 start = transform.position + Vector3.up * spawnOffsetY;
+            Vector3 previous = start;
+            Gizmos.color = Color.yellow;
+            for (int i = 1; i <= 40; i++)
+            {
+                Vector2 offset = CoinPickup.EvaluatePath(Vector2.zero, coinControlA, coinControlB, coinEnd, i / 40f);
+                Vector3 next = start + (Vector3)offset;
+                Gizmos.DrawLine(previous, next);
+                previous = next;
+            }
+            Gizmos.DrawWireSphere(previous, 0.06f);
+        }
+
+        if (showHitCoinTrajectory && dropCoinsOnHit && HasCustomHitTrajectories())
+        {
+            Gizmos.color = Color.cyan;
+            foreach (HitCoinTrajectory path in hitCoinTrajectories)
+            {
+                if (path == null) continue;
+                Vector3 start = transform.position + (Vector3)path.spawnOffset;
+                Vector3 previous = start;
+                for (int i = 1; i <= 40; i++)
+                {
+                    Vector3 next = start + (Vector3)CoinPickup.EvaluatePath(Vector2.zero, path.controlA, path.controlB, path.end, i / 40f);
+                    Gizmos.DrawLine(previous, next);
+                    previous = next;
+                }
+                Gizmos.DrawWireSphere(previous, 0.06f);
+            }
+        }
+        else if (showHitCoinTrajectory && dropCoinsOnHit)
+        {
+            Vector3 start = transform.position + (Vector3)hitCoinSpawnOffset;
+            Vector3 previous = start;
+            Gizmos.color = Color.cyan;
+            for (int i = 1; i <= 40; i++)
+            {
+                Vector2 offset = CoinPickup.EvaluatePath(Vector2.zero, hitCoinControlA, hitCoinControlB, hitCoinEnd, i / 40f);
+                Vector3 next = start + (Vector3)offset;
+                Gizmos.DrawLine(previous, next);
+                previous = next;
+            }
+            Gizmos.DrawWireSphere(previous, 0.06f);
+        }
+
         if (!showTrajectoryPreview)
             return;
 

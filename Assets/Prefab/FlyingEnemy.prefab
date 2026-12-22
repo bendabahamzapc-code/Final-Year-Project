@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 1039888444750413708}
   - component: {fileID: 4841794869792812984}
   - component: {fileID: -3344030015850074555}
+  - component: {fileID: 4051767670564979950}
   m_Layer: 0
   m_Name: FlyingEnemy
   m_TagString: enemi
@@ -263,6 +264,25 @@ MonoBehaviour:
   deathEffectLifetime: 0.5
   behavioursToDisable:
   - {fileID: 2348972747694287265}
+--- !u!114 &4051767670564979950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2896053952531967372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e72957df976f58840a363cf4f2939fb8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyHitEffect
+  enableHitEffect: 1
+  effectPrefab: {fileID: 212955068975860937, guid: c5581f9bff8731b4b98da95f1d3a104d, type: 3}
+  horizontalOffset: 1
+  verticalOffset: 0
+  effectLifetime: 0.3
+  originalAnimationFacesRight: 1
+  followEnemy: 1
 --- !u!1 &7676616614836372165
 GameObject:
   m_ObjectHideFlags: 0

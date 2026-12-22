@@ -12,9 +12,11 @@ public class PlayerAttackHitbox : MonoBehaviour
     private PlayerSFXController playerSFX;
 
     private Transform playerTransform;
+    private PlayerAttack playerAttack;
 
     private void Awake()
     {
+        playerAttack = GetComponentInParent<PlayerAttack>();
         playerSFX =
             GetComponentInParent<PlayerSFXController>();
 
@@ -114,6 +116,9 @@ public class PlayerAttackHitbox : MonoBehaviour
             damageSourcePosition =
                 transform.position;
         }
+
+        if (isEnemy && damage > 0 && playerAttack != null)
+            playerAttack.NotifyEnemyHit();
 
         enemyHealth.TakeDamage(
             damage,

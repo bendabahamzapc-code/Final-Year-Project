@@ -237,9 +237,23 @@ MonoBehaviour:
   particleFadeStart: 0.85
   particleSortingOrderOffset: 1
   particleMaterial: {fileID: 0}
-  destructionAnimationPrefab: {fileID: 0}
-  destructionAnimationSpawnPoint: {fileID: 0}
+  destructionAnimationPrefab: {fileID: 7933133844743891816, guid: 473052678478b1746acf33e45704b9f2, type: 3}
+  destructionAnimationSpawnPoint: {fileID: 942706325236642468}
   destructionAnimationLifetime: 1
+  dropCoin: 1
+  coinPrefab: {fileID: 1673686825080134312, guid: dcbd9f580996f864bb5b6b9ab7af5d87, type: 3}
+  coinAmount: 1
+  spawnOffsetY: 0.2
+  coinControlA: {x: 0, y: 5}
+  coinControlB: {x: 0, y: -2}
+  coinEnd: {x: 0, y: 0}
+  coinPathDuration: 0.75
+  coinDescentSpeed: 3
+  coinMaxDescent: 20
+  coinSceneryLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  showCoinTrajectory: 1
 --- !u!1 &6596278862632822351
 GameObject:
   m_ObjectHideFlags: 0

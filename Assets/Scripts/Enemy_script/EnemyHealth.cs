@@ -11,11 +11,15 @@ public class EnemyHealth : MonoBehaviour
     [Header("Death")]
     [SerializeField] private EnemyDeathController deathController;
 
+    private EnemyHitEffect hitEffect;
+
     private int currentHealth;
     private bool isDead;
 
     private void Awake()
     {
+        hitEffect = GetComponent<EnemyHitEffect>();
+
         if (damageVisual == null)
         {
             damageVisual =
@@ -79,6 +83,11 @@ public class EnemyHealth : MonoBehaviour
 
         currentHealth -=
             damageAmount;
+
+        if (CompareTag("enemi") && hitEffect != null)
+        {
+            hitEffect.PlayHitEffect(damageSourcePosition);
+        }
 
         if (damageVisual != null)
         {
