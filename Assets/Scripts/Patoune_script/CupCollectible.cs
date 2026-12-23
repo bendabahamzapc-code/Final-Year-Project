@@ -84,6 +84,9 @@ public class CupCollectible : MonoBehaviour
             return;
         }
 
+        // Register the cup in the active save slot without changing level collection.
+        SaveSlotManager.RegisterTrophy(cupNumber);
+
         levelTracker.PlayPickupSound(pickupSound, pickupVolume);
 
         if (pickupEffectPrefab != null)

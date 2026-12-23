@@ -10,6 +10,12 @@ public class PlayerCoins : MonoBehaviour
 
     private void Awake()
     {
+        if (SaveSlotManager.HasActiveSlot)
+        {
+            CurrentCoins = SaveSlotManager.CurrentCoins;
+            return;
+        }
+
         CurrentCoins = Mathf.Max(0, PlayerPrefs.GetInt(SaveKey, initialCoins));
     }
 
@@ -30,6 +36,13 @@ public class PlayerCoins : MonoBehaviour
 
     private void SaveAndNotify()
     {
+        if (SaveSlotManager.HasActiveSlot)
+        {
+            SaveSlotManager.SetCoins(CurrentCoins);
+            OnCoinsChanged?.Invoke(CurrentCoins);
+            return;
+        }
+
         PlayerPrefs.SetInt(SaveKey, CurrentCoins);
         PlayerPrefs.Save();
         OnCoinsChanged?.Invoke(CurrentCoins);

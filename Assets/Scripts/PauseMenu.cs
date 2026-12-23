@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PauseMenu : MonoBehaviour
 {
@@ -9,7 +10,11 @@ public class PauseMenu : MonoBehaviour
     [Header("Game Over")]
     [SerializeField] private GameObject gameOverScreen;
 
+    [Header("Main Menu")]
+    [SerializeField] private string mainMenuSceneName = "Main Menu";
+
     private bool isPaused;
+    private bool returningToMainMenu;
 
     private void Start()
     {
@@ -111,6 +116,26 @@ public class PauseMenu : MonoBehaviour
         {
             inputPanel.SetActive(false);
         }
+    }
+
+    public void ReturnToMainMenu()
+    {
+        if (returningToMainMenu) return;
+
+        if (string.IsNullOrWhiteSpace(mainMenuSceneName) ||
+            !Application.CanStreamedLevelBeLoaded(mainMenuSceneName))
+        {
+            Debug.LogError("PauseMenu: main menu scene is missing from the Build Profiles scene list.", this);
+            return;
+        }
+
+        returningToMainMenu = true;
+
+        // Sauvegarde avant de quitter la scène de jeu.
+        SaveSlotManager.SaveNow();
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(mainMenuSceneName, LoadSceneMode.Single);
     }
 
     public void ExitGame()

@@ -3,12 +3,12 @@ using UnityEngine;
 public class MiniBossCameraSpawner : MonoBehaviour
 {
     [Header("Boss")]
-    [Tooltip("Prefab du mini-boss à faire apparaître.")]
+    [Tooltip("Prefab du mini-boss à faire spawn.")]
     [SerializeField] private GameObject miniBossPrefab;
 
     [Tooltip(
         "Mini-boss déjà présent dans la scène. " +
-        "Laisse vide si le spawner doit le créer lui-même."
+        "Rien mettre si le spawner le met deja."
     )]
     [SerializeField] private GameObject initialMiniBoss;
 
@@ -16,45 +16,45 @@ public class MiniBossCameraSpawner : MonoBehaviour
     [SerializeField] private Transform bossParent;
 
     [Header("Spawn Point")]
-    [Tooltip("Point exact où le mini-boss doit apparaître.")]
+    [Tooltip("Spawn point du mini-boss.")]
     [SerializeField] private Transform spawnPoint;
 
     [Header("Camera")]
-    [Tooltip("Caméra utilisée par le joueur.")]
+    [Tooltip("Caméra du joueur.")]
     [SerializeField] private Camera targetCamera;
 
     [Tooltip(
         "Petite marge autour de la caméra. " +
-        "0 signifie que le point doit réellement être dans l’écran."
+        "0 = doit etre dans l'ecran."
     )]
     [SerializeField] private float viewportMargin = 0f;
 
     [Header("Spawn Settings")]
     [Tooltip(
-        "Le mini-boss apparaît seulement quand le Spawn Point " +
+        "Le mini-boss spawn seulement quand le Spawn Point " +
         "est visible par la caméra."
     )]
     [SerializeField] private bool spawnOnlyWhenPointIsVisible = true;
 
-    [Tooltip("Temps avant de recréer le boss après sa disparition.")]
+    [Tooltip("Cooldown avant de faire respawn le boss apres sa disparition.")]
     [SerializeField] private float respawnDelay = 0.25f;
 
     [Header("Despawn Settings")]
     [Tooltip(
         "Temps pendant lequel le boss doit rester hors caméra " +
-        "avant de disparaître."
+        "avant de despawn."
     )]
     [SerializeField] private float offScreenDurationBeforeDespawn = 0.15f;
 
     [Tooltip(
         "Temps après son apparition pendant lequel le boss " +
-        "ne peut pas être supprimé."
+        "ne peut pas etre supprimé."
     )]
     [SerializeField] private float spawnProtectionDuration = 0.25f;
 
     [Header("Death Settings")]
     [Tooltip(
-        "Active cette option si le boss doit aussi réapparaître " +
+        "Activer pour faire repsawn le mini-boss" +
         "après avoir été tué."
     )]
     [SerializeField] private bool respawnAfterDeath = false;
@@ -166,10 +166,7 @@ public class MiniBossCameraSpawner : MonoBehaviour
     {
         bossIsCurrentlyVisible = false;
 
-        /*
-         * Le boss existait, mais il n’a pas été supprimé par
-         * le système de caméra : il a probablement été tué.
-         */
+
         if (
             hasSpawnedAtLeastOnce &&
             !removedBecauseOffScreen &&
