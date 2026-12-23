@@ -181,6 +181,12 @@ public class Player : MonoBehaviour
     private bool isBeingPulled;
     private bool isHooked;
 
+    // Read-only grapple state for visual animation scripts.
+    public bool IsChargingGrapple => isChargingGrapple;
+    public bool IsGrappleFlying => isGrapleFlying;
+    public bool IsGrapplePulling => isBeingPulled;
+    public bool IsGrappleHooked => isHooked;
+
     private Vector2 grappleDirection;
 
     private Vector2 currentGrappleEndPoint;

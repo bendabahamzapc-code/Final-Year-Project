@@ -49,6 +49,7 @@ public class PlayerWalkAnimation : MonoBehaviour
     private static readonly int IsJumping = Animator.StringToHash("IsJumping");
     private static readonly int IsClimbing = Animator.StringToHash("IsClimbing");
     private static readonly int ClimbSpeed = Animator.StringToHash("ClimbSpeed");
+    private static readonly int GrappleState = Animator.StringToHash("GrappleState");
     private bool wasClimbing;
     private bool jumping;
     private bool jumpLeftGround;
@@ -186,6 +187,29 @@ public class PlayerWalkAnimation : MonoBehaviour
 
         wasClimbing = climbing;
         animator.SetBool(IsWalking, grounded && moving && !grappling && !knockedBack && !jumping && !climbing && player.isActiveAndEnabled);
+        UpdateGrappleAnimation(grounded, moving, climbing, knockedBack);
+    }
+
+    // 0 = normal, 1 = charge idle, 2 = charge walk.
+    // 3 = charge jump, 4 = shoot, 5 = pull, 6 = hooked.
+    private void UpdateGrappleAnimation(bool grounded, bool moving, bool climbing, bool knockedBack)
+    {
+        int state = 0;
+        if (player.isActiveAndEnabled &&
+            !climbing && !knockedBack && !attackAnimationRequested &&
+            !damageFlashActive && (playerHealth == null || !playerHealth.IsDead))
+        {
+            if (player.IsGrappleHooked)
+                state = 6;
+            else if (player.IsGrapplePulling)
+                state = 5;
+            else if (player.IsGrappleFlying)
+                state = 4;
+            else if (player.IsChargingGrapple)
+                state = !grounded || jumping ? 3 : (moving ? 2 : 1);
+        }
+
+        animator.SetInteger(GrappleState, state);
     }
 
     private void UpdateJumpAnimation(bool grounded, bool grappling, bool knockedBack)
@@ -340,6 +364,7 @@ public class PlayerWalkAnimation : MonoBehaviour
             animator.SetBool(IsJumping, false);
             animator.SetBool(IsClimbing, false);
             animator.SetFloat(ClimbSpeed, 0f);
+            animator.SetInteger(GrappleState, 0);
         }
     }
 }
