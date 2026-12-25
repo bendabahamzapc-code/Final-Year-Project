@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -65,6 +66,8 @@ public class SaveSlotManager : MonoBehaviour
 
     public static bool StartSlot(int slot, string sceneName)
     {
+        if (ScenePixelTransition.InputLocked) return false;
+
         if (!IsValidSlot(slot) || string.IsNullOrWhiteSpace(sceneName) ||
             !Application.CanStreamedLevelBeLoaded(sceneName))
         {
@@ -81,9 +84,8 @@ public class SaveSlotManager : MonoBehaviour
         instance.wasPaused = false;
         instance.menuPaused = false;
         SaveNow(); // Create the slot before PlayerCoins.Awake in the gameplay scene.
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
-        return true;
+
+        return ScenePixelTransition.LoadSceneWithTransition(sceneName);
     }
 
     public static bool DeleteSlot(int slot)
@@ -138,6 +140,7 @@ public class SaveSlotManager : MonoBehaviour
     private void LateUpdate()
     {
         if (!HasActiveSlot || SceneManager.GetActiveScene().name != gameplayScene) return;
+        if (ScenePixelTransition.InputLocked) return;
         bool paused = menuPaused || Time.timeScale <= 0f;
         if (paused)
         {

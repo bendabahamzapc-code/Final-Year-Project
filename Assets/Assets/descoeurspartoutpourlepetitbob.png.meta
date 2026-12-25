@@ -1,0 +1,536 @@
+fileFormatVersion: 2
+guid: 02b75dbf98fbeab4db86b082c655e2c2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5908160292637801486
+    second: descoeurspartoutpourlepetitbob_0
+  - first:
+      213: 8856598103423385721
+    second: descoeurspartoutpourlepetitbob_1
+  - first:
+      213: 1606530223252188251
+    second: descoeurspartoutpourlepetitbob_2
+  - first:
+      213: 581353322012511599
+    second: descoeurspartoutpourlepetitbob_3
+  - first:
+      213: 7692131472679320349
+    second: descoeurspartoutpourlepetitbob_4
+  - first:
+      213: 2427782369125457815
+    second: descoeurspartoutpourlepetitbob_5
+  - first:
+      213: -6606904924471473407
+    second: descoeurspartoutpourlepetitbob_6
+  - first:
+      213: -5885834120340527968
+    second: descoeurspartoutpourlepetitbob_7
+  - first:
+      213: 4595732290579111482
+    second: descoeurspartoutpourlepetitbob_8
+  - first:
+      213: -4667631560533044798
+    second: descoeurspartoutpourlepetitbob_9
+  - first:
+      213: -2033903066597738383
+    second: descoeurspartoutpourlepetitbob_10
+  - first:
+      213: -3354358888445157058
+    second: descoeurspartoutpourlepetitbob_11
+  - first:
+      213: -217874229202325666
+    second: descoeurspartoutpourlepetitbob_12
+  - first:
+      213: 550640000372958015
+    second: descoeurspartoutpourlepetitbob_13
+  - first:
+      213: -7626736320004023815
+    second: descoeurspartoutpourlepetitbob_14
+  - first:
+      213: 5229944171637358761
+    second: descoeurspartoutpourlepetitbob_15
+  - first:
+      213: 6404260730885640888
+    second: descoeurspartoutpourlepetitbob_16
+  - first:
+      213: 1279943445896586723
+    second: descoeurspartoutpourlepetitbob_17
+  - first:
+      213: -4839762582540939017
+    second: descoeurspartoutpourlepetitbob_18
+  - first:
+      213: -4686303360633476065
+    second: descoeurspartoutpourlepetitbob_19
+  - first:
+      213: 5464699633164230211
+    second: descoeurspartoutpourlepetitbob_20
+  - first:
+      213: -6647458145620105607
+    second: descoeurspartoutpourlepetitbob_21
+  - first:
+      213: 4316787627317971462
+    second: descoeurspartoutpourlepetitbob_22
+  - first:
+      213: 2670526282673522141
+    second: descoeurspartoutpourlepetitbob_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f38141448ff10ea0800000000000000
+      internalID: -5908160292637801486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_1
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97003f00d05f8ea70800000000000000
+      internalID: 8856598103423385721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_2
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5c20ede9ba8b4610800000000000000
+      internalID: 1606530223252188251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_3
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6d8c8724c1611800800000000000000
+      internalID: 581353322012511599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_4
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1b37aad1d0ffba60800000000000000
+      internalID: 7692131472679320349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_5
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79fdda7a33731b120800000000000000
+      internalID: 2427782369125457815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_6
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10b4910e9fe8f44a0800000000000000
+      internalID: -6606904924471473407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_7
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a4aa325d01515ea0800000000000000
+      internalID: -5885834120340527968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_8
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3e92c64b2257cf30800000000000000
+      internalID: 4595732290579111482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_9
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c1960c63dd393fb0800000000000000
+      internalID: -4667631560533044798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_10
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1783ddfdfef16c3e0800000000000000
+      internalID: -2033903066597738383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_11
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e316d05fc5ce271d0800000000000000
+      internalID: -3354358888445157058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_12
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5feeaafa84f9fcf0800000000000000
+      internalID: -217874229202325666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_13
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f33e955b92444a700800000000000000
+      internalID: 550640000372958015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: descoeurspartoutpourlepetitbob_14
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 0
+        width: 40
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f91792a9b3682690800000000000000
+      internalID: -7626736320004023815
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a1a8516bddea85b4dac559b155d16829
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":40.0,"y":33.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      descoeurspartoutpourlepetitbob_0: -5908160292637801486
+      descoeurspartoutpourlepetitbob_1: 8856598103423385721
+      descoeurspartoutpourlepetitbob_10: -2033903066597738383
+      descoeurspartoutpourlepetitbob_11: -3354358888445157058
+      descoeurspartoutpourlepetitbob_12: -217874229202325666
+      descoeurspartoutpourlepetitbob_13: 550640000372958015
+      descoeurspartoutpourlepetitbob_14: -7626736320004023815
+      descoeurspartoutpourlepetitbob_2: 1606530223252188251
+      descoeurspartoutpourlepetitbob_3: 581353322012511599
+      descoeurspartoutpourlepetitbob_4: 7692131472679320349
+      descoeurspartoutpourlepetitbob_5: 2427782369125457815
+      descoeurspartoutpourlepetitbob_6: -6606904924471473407
+      descoeurspartoutpourlepetitbob_7: -5885834120340527968
+      descoeurspartoutpourlepetitbob_8: 4595732290579111482
+      descoeurspartoutpourlepetitbob_9: -4667631560533044798
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

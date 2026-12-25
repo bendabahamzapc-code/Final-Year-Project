@@ -240,6 +240,22 @@ public class CameraScreenController : MonoBehaviour
 }
 
 
+    // Restore a checkpoint's screen immediately, before the first frame.
+    public void SnapToCheckpoint(Vector2 point)
+    {
+        currentMode = CameraMode.ScreenBased;
+        transform.position = new Vector3(
+            point.x,
+            point.y,
+            transform.position.z
+        );
+        targetPosition = transform.position;
+        fixedY = transform.position.y;
+        fixedZ = transform.position.z;
+        isMovingToScreenTarget = false;
+        // Do not alter Time.timeScale during scene initialization.
+    }
+
     private void OnDisable()
     {
         Time.timeScale = 1f;

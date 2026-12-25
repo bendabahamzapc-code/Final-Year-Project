@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,11 +21,15 @@ public class GameInput : MonoBehaviour
         hazardInputLocked = locked;
     }
 
+    private bool InputLocked => hazardInputLocked ||
+        ScenePixelTransition.InputLocked ||
+        LevelStartGate.InputLocked;
+
     public float MoveHorizontal
     {
         get
         {
-            if (hazardInputLocked || moveHorizontalAction == null) return 0f;
+            if (InputLocked || moveHorizontalAction == null) return 0f;
             return moveHorizontalAction.action.ReadValue<float>();
         }
     }
@@ -33,22 +38,68 @@ public class GameInput : MonoBehaviour
     {
         get
         {
-            if (hazardInputLocked || climbVerticalAction == null) return 0f;
+            if (InputLocked || climbVerticalAction == null) return 0f;
             return climbVerticalAction.action.ReadValue<float>();
         }
     }
 
     public Vector2 GrappleDirection => new Vector2(MoveHorizontal, ClimbVertical);
 
-    public bool JumpPressedThisFrame => !hazardInputLocked && jumpAction != null && jumpAction.action.WasPressedThisFrame();
-    public bool JumpReleasedThisFrame => !hazardInputLocked && jumpAction != null && jumpAction.action.WasReleasedThisFrame();
-    public bool JumpHeld => !hazardInputLocked && jumpAction != null && jumpAction.action.IsPressed();
-    public bool AttackPressedThisFrame => !hazardInputLocked && attackAction != null && attackAction.action.WasPressedThisFrame();
-    public bool AttackHeld => !hazardInputLocked && attackAction != null && attackAction.action.IsPressed();
-    public bool GrapplePressedThisFrame => !hazardInputLocked && grappleAction != null && grappleAction.action.WasPressedThisFrame();
-    public bool GrappleHeld => !hazardInputLocked && grappleAction != null && grappleAction.action.IsPressed();
-    public bool GrappleReleasedThisFrame => !hazardInputLocked && grappleAction != null && grappleAction.action.WasReleasedThisFrame();
-    public bool PausePressedThisFrame => !hazardInputLocked && pauseAction != null && pauseAction.action.WasPressedThisFrame();
+    public bool JumpPressedThisFrame => !InputLocked && jumpAction != null && jumpAction.action.WasPressedThisFrame();
+    public bool JumpReleasedThisFrame => !InputLocked && jumpAction != null && jumpAction.action.WasReleasedThisFrame();
+    public bool JumpHeld => !InputLocked && jumpAction != null && jumpAction.action.IsPressed();
+    public bool AttackPressedThisFrame => !InputLocked && attackAction != null && attackAction.action.WasPressedThisFrame();
+    public bool AttackHeld => !InputLocked && attackAction != null && attackAction.action.IsPressed();
+    public bool GrapplePressedThisFrame => !InputLocked && grappleAction != null && grappleAction.action.WasPressedThisFrame();
+    public bool GrappleHeld => !InputLocked && grappleAction != null && grappleAction.action.IsPressed();
+    public bool GrappleReleasedThisFrame => !InputLocked && grappleAction != null && grappleAction.action.WasReleasedThisFrame();
+    public bool PausePressedThisFrame => !InputLocked && pauseAction != null && pauseAction.action.WasPressedThisFrame();
+
+    // Raw input detection for the level start screen.
+    // These methods intentionally ignore gameplay input locks.
+
+    public bool HasGameplayInputHeld()
+    {
+        return
+            HasAxisInput(moveHorizontalAction) ||
+            HasAxisInput(climbVerticalAction) ||
+            IsActionHeld(jumpAction) ||
+            IsActionHeld(attackAction) ||
+            IsActionHeld(grappleAction) ||
+            IsActionHeld(pauseAction);
+    }
+
+    public bool HasGameplayInputPressedThisFrame()
+    {
+        return
+            WasActionPressed(moveHorizontalAction) ||
+            WasActionPressed(climbVerticalAction) ||
+            WasActionPressed(jumpAction) ||
+            WasActionPressed(attackAction) ||
+            WasActionPressed(grappleAction) ||
+            WasActionPressed(pauseAction);
+    }
+
+    private bool HasAxisInput(InputActionReference actionReference)
+    {
+        return actionReference != null &&
+            actionReference.action != null &&
+            Mathf.Abs(actionReference.action.ReadValue<float>()) > 0.2f;
+    }
+
+    private bool IsActionHeld(InputActionReference actionReference)
+    {
+        return actionReference != null &&
+            actionReference.action != null &&
+            actionReference.action.IsPressed();
+    }
+
+    private bool WasActionPressed(InputActionReference actionReference)
+    {
+        return actionReference != null &&
+            actionReference.action != null &&
+            actionReference.action.WasPressedThisFrame();
+    }
 
     private void Awake()
     {
@@ -61,20 +112,24 @@ public class GameInput : MonoBehaviour
         isMainInstance = true;
         DontDestroyOnLoad(gameObject);
     }
+
     private void OnEnable()
     {
         if (!isMainInstance) return;
         EnableAllActions();
     }
+
     private void Start()
     {
         if (isMainInstance) EnableAllActions();
     }
+
     private void OnDisable()
     {
         if (!isMainInstance) return;
         DisableAllActions();
     }
+
     private void EnableAllActions()
     {
         EnableAction(moveHorizontalAction);
@@ -84,10 +139,12 @@ public class GameInput : MonoBehaviour
         EnableAction(grappleAction);
         EnableAction(pauseAction);
     }
+
     private void EnableAction(InputActionReference actionReference)
     {
         if (actionReference != null) actionReference.action.Enable();
     }
+
     private void DisableAllActions()
     {
         DisableAction(moveHorizontalAction);
@@ -97,6 +154,7 @@ public class GameInput : MonoBehaviour
         DisableAction(grappleAction);
         DisableAction(pauseAction);
     }
+
     private void DisableAction(InputActionReference actionReference)
     {
         if (actionReference != null) actionReference.action.Disable();

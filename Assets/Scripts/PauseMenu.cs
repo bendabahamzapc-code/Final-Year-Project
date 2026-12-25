@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -120,7 +121,7 @@ public class PauseMenu : MonoBehaviour
 
     public void ReturnToMainMenu()
     {
-        if (returningToMainMenu) return;
+        if (returningToMainMenu || ScenePixelTransition.InputLocked) return;
 
         if (string.IsNullOrWhiteSpace(mainMenuSceneName) ||
             !Application.CanStreamedLevelBeLoaded(mainMenuSceneName))
@@ -134,8 +135,10 @@ public class PauseMenu : MonoBehaviour
         // Sauvegarde avant de quitter la scène de jeu.
         SaveSlotManager.SaveNow();
 
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(mainMenuSceneName, LoadSceneMode.Single);
+        if (!ScenePixelTransition.LoadSceneWithTransition(mainMenuSceneName))
+        {
+            returningToMainMenu = false;
+        }
     }
 
     public void ExitGame()
