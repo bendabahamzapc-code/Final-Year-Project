@@ -962,6 +962,7 @@ GameObject:
   - component: {fileID: 371944616}
   - component: {fileID: 371944615}
   - component: {fileID: 371944614}
+  - component: {fileID: 371944618}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -1060,6 +1061,19 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &371944618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 371944613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4da8740f9862e584292b692695840558, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuNavigation
+  firstSelectedButton: {fileID: 1765459451}
 --- !u!1 &392889192
 GameObject:
   m_ObjectHideFlags: 0
@@ -3014,6 +3028,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2245743609383579976, guid: cd38994886a896c40a086afa9c5070b0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1296967283}
+    - targetCorrespondingSourceObject: {fileID: 2245743609383579976, guid: cd38994886a896c40a086afa9c5070b0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1296967298}
   m_SourcePrefab: {fileID: 100100000, guid: cd38994886a896c40a086afa9c5070b0, type: 3}
 --- !u!1 &1278055651
 GameObject:
@@ -3245,6 +3262,23 @@ MonoBehaviour:
   audioSource: {fileID: 1445939212}
   clickSound: {fileID: 8300000, guid: 4bc2f9a86b5158b4faa4235b94e94610, type: 3}
   clickVolume: 0.5
+--- !u!114 &1296967298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296967267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4dae791ee527d564f891537522ee1d94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JumperCursorFeedback
+  defaultCursor: {fileID: 2800000, guid: 58d4ebde7b1ad1c40a1339e80a9157ae, type: 3}
+  defaultHotspot: {x: 0, y: 0}
+  interactionCursor: {fileID: 2800000, guid: 6088366859c84b846b137a8c5bc2ef11, type: 3}
+  interactionHotspot: {x: 0, y: 0}
+  cursorMode: 0
 --- !u!1 &1311030317
 GameObject:
   m_ObjectHideFlags: 0
@@ -5563,7 +5597,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
   m_SendPointerHoverToParent: 1
-  m_MoveRepeatDelay: 0.5
+  m_MoveRepeatDelay: 0.1
   m_MoveRepeatRate: 0.1
   m_XRTrackingOrigin: {fileID: 0}
   m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
@@ -5577,7 +5611,7 @@ MonoBehaviour:
   m_ScrollWheelAction: {fileID: 6240969308177333660, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
   m_TrackedDevicePositionAction: {fileID: 6564999863303420839, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
   m_TrackedDeviceOrientationAction: {fileID: 7970375526676320489, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_DeselectOnBackgroundClick: 1
+  m_DeselectOnBackgroundClick: 0
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6

@@ -7,7 +7,9 @@ using UnityEngine.EventSystems;
 [RequireComponent(typeof(Button))]
 public class ButtonFeedback : MonoBehaviour,
     IPointerEnterHandler,
-    IPointerExitHandler
+    IPointerExitHandler,
+    ISelectHandler,
+    IDeselectHandler
 {
     [Header("Hover Visual")]
     [SerializeField] private GameObject hoverOutline;
@@ -23,6 +25,7 @@ public class ButtonFeedback : MonoBehaviour,
 
     private Button button;
     private bool isHovered;
+    private bool isSelected;
 
     private void Awake()
     {
@@ -37,6 +40,7 @@ public class ButtonFeedback : MonoBehaviour,
     private void OnEnable()
     {
         isHovered = false;
+        isSelected = false;
 
         SetOutline(false);
 
@@ -46,6 +50,7 @@ public class ButtonFeedback : MonoBehaviour,
     private void OnDisable()
     {
         isHovered = false;
+        isSelected = false;
 
         SetOutline(false);
 
@@ -54,16 +59,22 @@ public class ButtonFeedback : MonoBehaviour,
 
     private void Update()
     {
-        if (!isHovered) return;
-
         if (!button.IsInteractable() ||
             EventSystem.current == null ||
             !EventSystem.current.isActiveAndEnabled)
         {
             isHovered = false;
+            isSelected = false;
 
             SetOutline(false);
+            return;
         }
+
+        isSelected =
+            EventSystem.current.currentSelectedGameObject ==
+            gameObject;
+
+        RefreshOutline();
     }
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -72,16 +83,48 @@ public class ButtonFeedback : MonoBehaviour,
 
         isHovered = true;
 
-        SetOutline(true);
+        RefreshOutline();
 
-        PlaySound(hoverSound, hoverVolume);
+        if (!MenuNavigation.UsingGamepad)
+            PlaySound(hoverSound, hoverVolume);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
         isHovered = false;
 
-        SetOutline(false);
+        RefreshOutline();
+    }
+
+    public void OnSelect(BaseEventData eventData)
+    {
+        if (!button.IsInteractable() || isSelected) return;
+
+        isSelected = true;
+
+        RefreshOutline();
+
+        if (MenuNavigation.UsingGamepad)
+            PlaySound(hoverSound, hoverVolume);
+    }
+
+    public void OnDeselect(BaseEventData eventData)
+    {
+        isSelected = false;
+
+        RefreshOutline();
+    }
+
+    private void RefreshOutline()
+    {
+        bool visible = MenuNavigation.UsingGamepad
+            ? isSelected
+            : isHovered;
+
+        SetOutline(
+            button.IsInteractable() &&
+            visible
+        );
     }
 
     private void PlayClickSound()
@@ -91,8 +134,11 @@ public class ButtonFeedback : MonoBehaviour,
 
     private void SetOutline(bool visible)
     {
-        if (hoverOutline != null)
+        if (hoverOutline != null &&
+            hoverOutline.activeSelf != visible)
+        {
             hoverOutline.SetActive(visible);
+        }
     }
 
     private void PlaySound(AudioClip clip, float volume)

@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [DefaultExecutionOrder(100)]
@@ -27,18 +28,14 @@ public class PlayerWalkAnimation : MonoBehaviour
     [Header("Walk Detection")]
     [SerializeField, Min(0f)] private float minimumWalkSpeed = 0.1f;
 
-    [Header("Damage Flash")]
-    [Tooltip("Duree totale du clignotement, en secondes.")]
+    [Header("Damage Animation Freeze")]
+    [Tooltip("Duree totale du gel de l'animation, en secondes.")]
     [SerializeField, Min(0f)] private float damageFlashDuration = 0.6f;
-    [Tooltip("Temps entre deux changements de couleur.")]
-    [SerializeField, Min(0.01f)] private float damageFlashInterval = 0.08f;
-    [SerializeField] private Color damageFlashColor = Color.red;
 
     private bool wasKnockedBack;
     private bool damageFlashActive;
     private float damageFlashStartTime;
     private float previousAnimatorSpeed;
-    private Color previousSpriteColor;
     private Sprite frozenDamageSprite;
 
     private int facingDirection = 1;
@@ -288,14 +285,12 @@ public class PlayerWalkAnimation : MonoBehaviour
         if (!damageFlashActive)
         {
             previousAnimatorSpeed = animator.speed;
-            previousSpriteColor = animatedSpriteRenderer.color;
         }
 
         frozenDamageSprite = animatedSpriteRenderer.sprite;
         damageFlashStartTime = Time.time;
         damageFlashActive = true;
         animator.speed = 0f;
-        animatedSpriteRenderer.color = damageFlashColor;
     }
 
     private void UpdateDamageFlash()
@@ -312,8 +307,6 @@ public class PlayerWalkAnimation : MonoBehaviour
 
         // Maintient exactement la frame capturee au debut de l'effet.
         animatedSpriteRenderer.sprite = frozenDamageSprite;
-        int phase = Mathf.FloorToInt(elapsed / Mathf.Max(0.01f, damageFlashInterval));
-        animatedSpriteRenderer.color = phase % 2 == 0 ? damageFlashColor : previousSpriteColor;
     }
 
     private void StopDamageFlash()
@@ -324,8 +317,6 @@ public class PlayerWalkAnimation : MonoBehaviour
         damageFlashActive = false;
         if (animator != null)
             animator.speed = previousAnimatorSpeed;
-        if (animatedSpriteRenderer != null)
-            animatedSpriteRenderer.color = previousSpriteColor;
         frozenDamageSprite = null;
     }
 

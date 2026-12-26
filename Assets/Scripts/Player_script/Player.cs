@@ -186,6 +186,11 @@ public class Player : MonoBehaviour
     public bool IsGrappleFlying => isGrapleFlying;
     public bool IsGrapplePulling => isBeingPulled;
     public bool IsGrappleHooked => isHooked;
+    public bool IsGrappleActionLocked => isGrapleFlying || isBeingPulled || isHooked;
+
+    private bool normalJumpUsed;
+    private bool grappleExitJumpUsed;
+    private bool unusedJumpAfterMiss;
 
     private Vector2 grappleDirection;
 
@@ -286,7 +291,7 @@ public class Player : MonoBehaviour
     {
         if (hazardRespawnLocked) return;
         moveInput =
-            ReadHorizontalInput();
+            IsGrappleActionLocked ? 0f : ReadHorizontalInput();
 
         if (moveInput > 0f)
         {
@@ -402,19 +407,25 @@ public class Player : MonoBehaviour
 
     private void HandleJumpInput()
     {
+        // Le vol du grappin et la traction ne peuvent plus etre interrompus par un saut.
+        if (isGrapleFlying || isBeingPulled ||
+            (isHooked && playerHealth != null &&
+                (playerHealth.IsKnockedBack || playerHealth.IsDead)))
+        {
+            return;
+        }
+
         if (JumpPressedThisFrame())
         {
-            if (
-                isHooked ||
-                isBeingPulled ||
-                isGrapleFlying
-            )
+            if (isHooked)
             {
-                ForceExitGrappleAndJump();
+                if (!grappleExitJumpUsed)
+                    ForceExitGrappleAndJump();
                 return;
             }
 
-            if (coyoteTimeCounter > 0f)
+            if (!normalJumpUsed && !grappleExitJumpUsed &&
+                (coyoteTimeCounter > 0f || unusedJumpAfterMiss))
             {
                 Jump();
             }
@@ -435,6 +446,8 @@ public class Player : MonoBehaviour
 
     private void Jump()
     {
+        normalJumpUsed = true;
+        unusedJumpAfterMiss = false;
         coyoteTimeCounter = 0f;
 
         groundCheckDisableCounter =
@@ -492,6 +505,8 @@ public class Player : MonoBehaviour
         Collision2D collision
     )
     {
+        TryRestoreJumpAndGrapple(collision);
+
         if (!waitingForLandingSFX)
         {
             return;
@@ -531,6 +546,35 @@ public class Player : MonoBehaviour
 
                 waitingForLandingSFX = false;
 
+                return;
+            }
+        }
+    }
+
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        TryRestoreJumpAndGrapple(collision);
+    }
+
+    private void TryRestoreJumpAndGrapple(Collision2D collision)
+    {
+        if ((!normalJumpUsed && !grappleExitJumpUsed && !unusedJumpAfterMiss) ||
+            hazardRespawnLocked || IsGrappleActionLocked ||
+            groundCheckDisableCounter > 0f || rb.linearVelocity.y > 0.1f)
+            return;
+
+        if ((groundLayer.value & (1 << collision.gameObject.layer)) == 0)
+            return;
+
+        // Seul un vrai contact avec le sol recharge les capacites.
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            if (collision.GetContact(i).normal.y > 0.5f)
+            {
+                normalJumpUsed = false;
+                grappleExitJumpUsed = false;
+                unusedJumpAfterMiss = false;
                 return;
             }
         }
@@ -586,6 +630,11 @@ public class Player : MonoBehaviour
             return;
         }
 
+        if (grappleExitJumpUsed || IsGrappleActionLocked)
+        {
+            return;
+        }
+
         if (GrapplePressedThisFrame())
         {
             if (
@@ -630,6 +679,11 @@ public class Player : MonoBehaviour
 
     private void FireGrapple()
     {
+        if (grappleExitJumpUsed || IsGrappleActionLocked)
+        {
+            return;
+        }
+
         if (Time.timeScale == 0f)
         {
             return;
@@ -779,7 +833,7 @@ public class Player : MonoBehaviour
                     playerSFX.PlayGrappleInvalidHit();
                 }
 
-                CancelGrapple();
+                FinishMissedGrapple();
             }
 
             return;
@@ -799,7 +853,7 @@ public class Player : MonoBehaviour
             grappleMaxDistance
         )
         {
-            CancelGrapple();
+            FinishMissedGrapple();
         }
     }
 
@@ -980,6 +1034,13 @@ public class Player : MonoBehaviour
 
     private void ForceExitGrappleAndJump()
     {
+        if (!isHooked || grappleExitJumpUsed)
+            return;
+
+        normalJumpUsed = true;
+        grappleExitJumpUsed = true;
+        unusedJumpAfterMiss = false;
+
         isHooked = false;
         isBeingPulled = false;
         isGrapleFlying = false;
@@ -1031,6 +1092,13 @@ public class Player : MonoBehaviour
     // =====================================================
     // CANCEL GRAPPLE
     // =====================================================
+
+    private void FinishMissedGrapple()
+    {
+        // Un tir rate ne consomme pas le saut normal et ne le recharge pas.
+        unusedJumpAfterMiss = !normalJumpUsed && !grappleExitJumpUsed;
+        CancelGrapple();
+    }
 
     private void CancelGrapple()
     {
@@ -1512,6 +1580,12 @@ public class Player : MonoBehaviour
 
     private void UpdateCoyoteTime()
     {
+        if (IsGrappleActionLocked)
+        {
+            coyoteTimeCounter = 0f;
+            return;
+        }
+
         if (
             groundCheckDisableCounter > 0f
         )
@@ -1649,6 +1723,10 @@ public class Player : MonoBehaviour
         }
         else
         {
+            // Le respawn sur une position sure reinitialise les capacites.
+            normalJumpUsed = false;
+            grappleExitJumpUsed = false;
+            unusedJumpAfterMiss = false;
             CheckGround();
         }
     }

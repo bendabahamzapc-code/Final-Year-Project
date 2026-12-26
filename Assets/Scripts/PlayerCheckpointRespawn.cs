@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -49,6 +50,13 @@ public class PlayerCheckpointRespawn : MonoBehaviour
         hasCheckpointCamera = false;
         checkpointCameraPosition = Vector2.zero;
         checkpointPosition = Vector2.zero;
+    }
+
+    public static bool IsCurrentCheckpoint(Scene scene, Vector2 position)
+    {
+        return hasCheckpoint &&
+            SceneKey(scene) == checkpointScene &&
+            checkpointPosition == position;
     }
 
     public void ActivateCheckpoint(Vector2 position)

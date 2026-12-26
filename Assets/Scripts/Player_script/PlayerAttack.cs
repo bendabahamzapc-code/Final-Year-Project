@@ -1,5 +1,7 @@
+
 using UnityEngine;
 
+[DefaultExecutionOrder(10)]
 public class PlayerAttack : MonoBehaviour
 {
     [Header("Attack Settings")]
@@ -17,6 +19,8 @@ public class PlayerAttack : MonoBehaviour
     public void NotifyEnemyHit()
     {
         if (!isAttacking || recoilUsed || !enableAttackRecoil || player == null) return;
+        if (player.IsGrappleActionLocked) return;
+
         recoilUsed = true;
         player.StartAttackRecoil(-attackDirection, recoilSpeed, recoilDuration);
     }
@@ -67,8 +71,21 @@ public class PlayerAttack : MonoBehaviour
 
     private void Update()
     {
-        UpdateFacingDirection();
         UpdateCooldown();
+
+        // Bloque les attaques pendant le trajet du grappin
+        // et lorsque le joueur est accroche.
+        if (player != null && player.IsGrappleActionLocked)
+        {
+            if (isAttacking)
+            {
+                EndAttack();
+            }
+
+            return;
+        }
+
+        UpdateFacingDirection();
         UpdateAttackDuration();
 
         if (
@@ -127,6 +144,11 @@ public class PlayerAttack : MonoBehaviour
 
     private void StartAttack()
     {
+        if (player != null && player.IsGrappleActionLocked)
+        {
+            return;
+        }
+
         if (attackHitbox == null)
         {
             Debug.LogWarning(

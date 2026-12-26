@@ -84,7 +84,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -241,6 +241,9 @@ MonoBehaviour:
   destructionAnimationSpawnPoint: {fileID: 942706325236642468}
   destructionAnimationLifetime: 1
   dropCoin: 1
+  dropCoinsOnHit: 0
+  coinsPerHit: 1
+  maximumCoinsPerObject: 0
   coinPrefab: {fileID: 1673686825080134312, guid: dcbd9f580996f864bb5b6b9ab7af5d87, type: 3}
   coinAmount: 1
   spawnOffsetY: 0.2
@@ -254,6 +257,21 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   showCoinTrajectory: 1
+  coinContinueUntilGround: 1
+  coinContinuationSpeed: 3
+  coinMaxContinuationDistance: 20
+  hitCoinSpawnOffset: {x: 0, y: 0.2}
+  hitCoinControlA: {x: 0, y: 0.8}
+  hitCoinControlB: {x: -0.8, y: 0.8}
+  hitCoinEnd: {x: -0.8, y: -0.2}
+  hitCoinPathDuration: 0.45
+  hitCoinDescentSpeed: 3
+  hitCoinMaxDescent: 20
+  showHitCoinTrajectory: 1
+  hitCoinContinueUntilGround: 1
+  hitCoinContinuationSpeed: 3
+  hitCoinMaxContinuationDistance: 20
+  hitCoinTrajectories: []
 --- !u!1 &6596278862632822351
 GameObject:
   m_ObjectHideFlags: 0

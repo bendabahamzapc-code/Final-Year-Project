@@ -1,3 +1,4 @@
+
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,7 @@ public class PlayerHealth : MonoBehaviour
     [SerializeField] private float knockbackForceX = 8f;
     [SerializeField] private float knockbackForceY = 4f;
     [SerializeField] private float knockbackDuration = 0.15f;
+    [SerializeField] private float knockbackDecelerationTime = 0f;
     [Header("Invincibility Visual")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private float blinkInterval = 0.1f;
@@ -23,13 +25,16 @@ public class PlayerHealth : MonoBehaviour
     [Header("Invincibility Collision")]
     [SerializeField] private Collider2D playerCollider;
     [SerializeField] private string enemyTag = "enemi";
-    private readonly List<Collider2D> ignoredEnemyColliders = new List<Collider2D>();
+    private readonly HashSet<(Collider2D player, Collider2D enemy)> ignoredEnemyColliders =
+        new HashSet<(Collider2D player, Collider2D enemy)>();
     private int currentHealth;
     private bool isDead;
     private bool isInvincible;
     private float invincibilityTimer;
     private bool isKnockedBack;
     private float knockbackTimer;
+    private float knockbackDecelerationTimer;
+    private float knockbackDecelerationRate;
     private float blinkTimer;
     private bool blinkState;
     private Rigidbody2D rb;
@@ -65,7 +70,13 @@ public class PlayerHealth : MonoBehaviour
     private void Update()
     {
         UpdateInvincibilityTimer();
+    }
+    private void FixedUpdate()
+    {
         UpdateKnockbackTimer();
+
+        if (isInvincible)
+            SetEnemyCollisionIgnored(true);
     }
     private void UpdateInvincibilityTimer()
     {
@@ -96,8 +107,59 @@ public class PlayerHealth : MonoBehaviour
     private void UpdateKnockbackTimer()
     {
         if (!isKnockedBack) return;
-        knockbackTimer -= Time.deltaTime;
-        if (knockbackTimer <= 0f) isKnockedBack = false;
+
+        if (hazardRespawnProtection || isDead || rb == null)
+        {
+            isKnockedBack = false;
+            knockbackTimer = 0f;
+            knockbackDecelerationTimer = 0f;
+            knockbackDecelerationRate = 0f;
+            return;
+        }
+
+        // Independent knockback deceleration.
+        if (knockbackDecelerationTimer > 0f)
+        {
+            knockbackDecelerationTimer -= Time.fixedDeltaTime;
+
+            float horizontalSpeed = Mathf.MoveTowards(
+                rb.linearVelocity.x,
+                0f,
+                knockbackDecelerationRate * Time.fixedDeltaTime
+            );
+
+            rb.linearVelocity = new Vector2(horizontalSpeed, rb.linearVelocity.y);
+
+            if (knockbackDecelerationTimer <= 0f)
+                FinishKnockback();
+
+            return;
+        }
+
+        knockbackTimer -= Time.fixedDeltaTime;
+
+        if (knockbackTimer <= 0f)
+        {
+            if (knockbackDecelerationTime <= 0f)
+            {
+                FinishKnockback();
+                return;
+            }
+
+            knockbackDecelerationTimer = knockbackDecelerationTime;
+            knockbackDecelerationRate =
+                Mathf.Abs(rb.linearVelocity.x) / knockbackDecelerationTime;
+        }
+    }
+    private void FinishKnockback()
+    {
+        if (rb != null)
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
+
+        isKnockedBack = false;
+        knockbackTimer = 0f;
+        knockbackDecelerationTimer = 0f;
+        knockbackDecelerationRate = 0f;
     }
     public void TakeDamage(int damageAmount)
     {
@@ -136,6 +198,43 @@ public class PlayerHealth : MonoBehaviour
         ApplyKnockback(damageSourcePosition);
         StartInvincibility();
     }
+
+    // Hazard damage ignores normal invincibility.
+    public void TakeHazardDamage(int damageAmount, Vector2 damageSourcePosition)
+    {
+        if (hazardRespawnProtection) return;
+        if (isDead) return;
+        if (damageAmount <= 0) return;
+
+        currentHealth -= damageAmount;
+
+        if (playerSFX != null)
+            playerSFX.PlayDamage();
+
+        if (currentHealth <= 0)
+        {
+            currentHealth = 0;
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
+            Die();
+            return;
+        }
+
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+        ApplyKnockback(damageSourcePosition);
+
+        if (!isInvincible)
+        {
+            StartInvincibility();
+        }
+        else
+        {
+            invincibilityTimer = invincibilityTimeAfterHit;
+            blinkTimer = 0f;
+            blinkState = false;
+        }
+    }
+
     private void ApplyKnockback(Vector2 damageSourcePosition)
     {
         if (rb == null) return;
@@ -144,6 +243,8 @@ public class PlayerHealth : MonoBehaviour
         rb.AddForce(new Vector2(direction * knockbackForceX, knockbackForceY), ForceMode2D.Impulse);
         isKnockedBack = true;
         knockbackTimer = knockbackDuration;
+        knockbackDecelerationTimer = 0f;
+        knockbackDecelerationRate = 0f;
     }
     private void StartInvincibility()
     {
@@ -155,31 +256,65 @@ public class PlayerHealth : MonoBehaviour
     }
     private void SetEnemyCollisionIgnored(bool ignore)
     {
-        if (playerCollider == null) return;
         if (ignore)
         {
-            ignoredEnemyColliders.Clear();
+            Collider2D[] playerColliders = GetComponentsInChildren<Collider2D>();
             GameObject[] enemies = GameObject.FindGameObjectsWithTag(enemyTag);
+
             foreach (GameObject enemy in enemies)
             {
                 Collider2D[] enemyColliders = enemy.GetComponentsInChildren<Collider2D>();
+
                 foreach (Collider2D enemyCollider in enemyColliders)
                 {
-                    if (enemyCollider == null) continue;
-                    Physics2D.IgnoreCollision(playerCollider, enemyCollider, true);
-                    ignoredEnemyColliders.Add(enemyCollider);
+                    if (!IsPhysicalCollider(enemyCollider)) continue;
+
+                    IgnoreEnemyCollider(playerCollider, enemyCollider);
+
+                    foreach (Collider2D ownCollider in playerColliders)
+                    {
+                        if (ownCollider == playerCollider) continue;
+                        if (rb == null || ownCollider.attachedRigidbody != rb) continue;
+
+                        IgnoreEnemyCollider(ownCollider, enemyCollider);
+                    }
                 }
             }
         }
         else
         {
-            foreach (Collider2D enemyCollider in ignoredEnemyColliders)
+            foreach (var pair in ignoredEnemyColliders)
             {
-                if (enemyCollider == null) continue;
-                Physics2D.IgnoreCollision(playerCollider, enemyCollider, false);
+                if (pair.player == null || pair.enemy == null) continue;
+                if (!pair.player.isActiveAndEnabled || !pair.enemy.isActiveAndEnabled) continue;
+
+                Physics2D.IgnoreCollision(pair.player, pair.enemy, false);
             }
+
             ignoredEnemyColliders.Clear();
         }
+    }
+    private bool IsPhysicalCollider(Collider2D collider)
+    {
+        return collider != null &&
+            collider.isActiveAndEnabled &&
+            !collider.isTrigger;
+    }
+    private void IgnoreEnemyCollider(Collider2D ownCollider, Collider2D enemyCollider)
+    {
+        if (!IsPhysicalCollider(ownCollider)) return;
+        if (!IsPhysicalCollider(enemyCollider)) return;
+        if (ownCollider == enemyCollider) return;
+
+        if (!Physics2D.GetIgnoreCollision(ownCollider, enemyCollider))
+        {
+            Physics2D.IgnoreCollision(ownCollider, enemyCollider, true);
+            ignoredEnemyColliders.Add((ownCollider, enemyCollider));
+        }
+    }
+    private void OnDisable()
+    {
+        SetEnemyCollisionIgnored(false);
     }
     private void OnDestroy()
     {
@@ -205,6 +340,7 @@ public class PlayerHealth : MonoBehaviour
         if (knockbackForceX < 0f) knockbackForceX = 0f;
         if (knockbackForceY < 0f) knockbackForceY = 0f;
         if (knockbackDuration < 0f) knockbackDuration = 0f;
+        if (knockbackDecelerationTime < 0f) knockbackDecelerationTime = 0f;
         if (blinkInterval <= 0.01f) blinkInterval = 0.01f;
     }
 }

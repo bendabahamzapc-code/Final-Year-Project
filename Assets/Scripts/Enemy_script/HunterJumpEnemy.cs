@@ -37,6 +37,12 @@ public class HunterJumpEnemy : MonoBehaviour
     [Header("Patrol Wall")]
     [SerializeField] private string patrolWallTag = "mur patrouille";
 
+    [Header("Wall Jump Attack")]
+    [SerializeField] private bool enableWallJumpAttack = true;
+    [SerializeField, Min(0f)] private float wallRetreatDistance = 2f;
+    [SerializeField, Min(0.01f)] private float wallRetreatSpeed = 3f;
+    [SerializeField, Min(0f)] private float preJumpDelay = 0.15f;
+
 
     // =====================================================
     // SEARCH
@@ -161,7 +167,9 @@ public class HunterJumpEnemy : MonoBehaviour
         AttackJump,
         AttackHit,
         AttackMiss,
-        Cooldown
+        Cooldown,
+        WallRetreat,
+        WallWait
     }
 
 
@@ -174,6 +182,14 @@ public class HunterJumpEnemy : MonoBehaviour
     {
         get
         {
+            // Conserve l'animation de Chase pendant le recul.
+            if (currentState == EnemyState.WallRetreat)
+                return EnemyState.Chase;
+
+            // Reutilise l'etat visuel d'attente existant.
+            if (currentState == EnemyState.WallWait)
+                return EnemyState.Cooldown;
+
             return currentState;
         }
     }
@@ -230,6 +246,13 @@ public class HunterJumpEnemy : MonoBehaviour
     private float attackChargeTimer;
 
     private float lockedAttackDirection = 1f;
+
+    private bool wallJumpAttack;
+    private float wallAttackDirection;
+    private float wallRetreatStartX;
+    private float wallRetreatElapsed;
+    private float wallWaitTimer;
+    private float wallAttackElapsed;
 
 
     // =====================================================
@@ -384,6 +407,30 @@ public class HunterJumpEnemy : MonoBehaviour
                 break;
 
 
+            case EnemyState.WallRetreat:
+
+                MoveWallRetreat();
+                break;
+
+
+            case EnemyState.WallWait:
+
+                UpdateWallWait();
+                break;
+
+
+            case EnemyState.AttackJump:
+
+                if (wallJumpAttack)
+                {
+                    rb.linearVelocity = new Vector2(
+                        lockedAttackDirection * attackHorizontalSpeed,
+                        rb.linearVelocity.y
+                    );
+                }
+                break;
+
+
             case EnemyState.ChargeAttack:
 
                 StopHorizontalMovement();
@@ -475,6 +522,8 @@ public class HunterJumpEnemy : MonoBehaviour
             return;
         }
 
+
+        wallJumpAttack = false;
 
         SetState(
             EnemyState.Search
@@ -661,7 +710,8 @@ public class HunterJumpEnemy : MonoBehaviour
 
 
     private void HandlePatrolWall(
-        GameObject patrolWall
+        GameObject patrolWall,
+        Collider2D wallCollider
     )
     {
         if (patrolWall == null)
@@ -681,6 +731,27 @@ public class HunterJumpEnemy : MonoBehaviour
             return;
         }
 
+
+        if (wallJumpAttack)
+        {
+            return;
+        }
+
+        if (enableWallJumpAttack && currentState == EnemyState.Chase)
+        {
+            float contactX = wallCollider != null
+                ? wallCollider.bounds.center.x
+                : wallTransform.position.x;
+
+            // Ignore un mur deja situe derriere l'ennemi.
+            if ((contactX - rb.position.x) * currentFacingDirection < -0.01f)
+            {
+                return;
+            }
+
+            StartWallRetreat();
+            return;
+        }
 
         float wallX =
             wallTransform.position.x;
@@ -763,6 +834,105 @@ public class HunterJumpEnemy : MonoBehaviour
                 searchDirection
             );
         }
+    }
+
+
+    // =====================================================
+    // WALL RETREAT
+    // =====================================================
+
+    private void StartWallRetreat()
+    {
+        if (IsDead() || currentState != EnemyState.Chase)
+        {
+            return;
+        }
+
+        wallJumpAttack = true;
+        wallAttackDirection = currentFacingDirection;
+        wallRetreatStartX = rb.position.x;
+        wallRetreatElapsed = 0f;
+        wallAttackElapsed = 0f;
+
+        SetState(EnemyState.WallRetreat);
+        StopHorizontalMovement();
+        UpdateFacing(-wallAttackDirection);
+    }
+
+
+    private void MoveWallRetreat()
+    {
+        float travelled = (wallRetreatStartX - rb.position.x) * wallAttackDirection;
+        float remaining = Mathf.Max(0f, wallRetreatDistance - travelled);
+        float speed = Mathf.Max(0.01f, wallRetreatSpeed);
+        float maxRetreatTime = wallRetreatDistance / speed + 0.35f;
+
+        // Le delai de securite evite de rester bloque par un second mur.
+        if (remaining <= 0.01f || wallRetreatElapsed >= maxRetreatTime)
+        {
+            StartWallWait();
+            return;
+        }
+
+        wallRetreatElapsed += Time.fixedDeltaTime;
+        float stepSpeed = Mathf.Min(speed, remaining / Time.fixedDeltaTime);
+
+        rb.linearVelocity = new Vector2(
+            -wallAttackDirection * stepSpeed,
+            rb.linearVelocity.y
+        );
+    }
+
+
+    private void StartWallWait()
+    {
+        if (IsDead()) return;
+
+        StopHorizontalMovement();
+        lockedAttackDirection = wallAttackDirection;
+        UpdateFacing(lockedAttackDirection);
+        wallWaitTimer = Mathf.Max(0f, preJumpDelay);
+        SetState(EnemyState.WallWait);
+
+        if (wallWaitTimer <= 0f)
+            StartAttackCharge();
+    }
+
+
+    private void UpdateWallWait()
+    {
+        StopHorizontalMovement();
+        UpdateFacing(lockedAttackDirection);
+        wallWaitTimer -= Time.fixedDeltaTime;
+
+        if (wallWaitTimer <= 0f)
+            StartAttackCharge();
+    }
+
+
+    private void FinishWallAttack()
+    {
+        StopHorizontalMovement();
+        searchDirection = wallAttackDirection > 0f ? 1 : -1;
+        EnterSearch();
+    }
+
+
+    private bool WallAttackHasLanded()
+    {
+        wallAttackElapsed += Time.deltaTime;
+
+        if (!isGrounded)
+        {
+            attackHasLeftGround = true;
+        }
+
+        // Secours si le groundCheck est reste en contact avec le mur.
+        float landingTimeout = 2f * attackTimeToJumpApex + 0.2f;
+
+        return isGrounded && rb.linearVelocity.y <= 0.1f &&
+            (attackHasLeftGround || (wallAttackElapsed >= landingTimeout &&
+                Mathf.Abs(rb.linearVelocity.y) <= 0.1f));
     }
 
 
@@ -964,9 +1134,11 @@ public class HunterJumpEnemy : MonoBehaviour
 
 
         // Capture la direction une seule fois, au debut de la charge.
-        lockedAttackDirection = currentFacingDirection;
+        lockedAttackDirection = wallJumpAttack
+            ? wallAttackDirection
+            : currentFacingDirection;
 
-        if (player != null)
+        if (!wallJumpAttack && player != null)
         {
             float horizontalOffset = player.position.x - transform.position.x;
 
@@ -1056,6 +1228,15 @@ public class HunterJumpEnemy : MonoBehaviour
 
     private void UpdateAttackJump()
     {
+        if (wallJumpAttack)
+        {
+            if (WallAttackHasLanded())
+            {
+                FinishWallAttack();
+            }
+            return;
+        }
+
         if (!isGrounded)
         {
             attackHasLeftGround =
@@ -1163,6 +1344,15 @@ public class HunterJumpEnemy : MonoBehaviour
 
     private void UpdateAttackResult()
     {
+        if (wallJumpAttack)
+        {
+            if (WallAttackHasLanded())
+            {
+                FinishWallAttack();
+            }
+            return;
+        }
+
         if (!isGrounded)
         {
             return;
@@ -1305,7 +1495,8 @@ public class HunterJumpEnemy : MonoBehaviour
         )
         {
             HandlePatrolWall(
-                collision.gameObject
+                collision.gameObject,
+                collision.collider
             );
         }
     }
@@ -1328,7 +1519,8 @@ public class HunterJumpEnemy : MonoBehaviour
         )
         {
             HandlePatrolWall(
-                collision.gameObject
+                collision.gameObject,
+                collision.collider
             );
         }
     }
@@ -1356,7 +1548,8 @@ public class HunterJumpEnemy : MonoBehaviour
         )
         {
             HandlePatrolWall(
-                collision.gameObject
+                collision.gameObject,
+                collision
             );
         }
     }
@@ -1379,7 +1572,8 @@ public class HunterJumpEnemy : MonoBehaviour
         )
         {
             HandlePatrolWall(
-                collision.gameObject
+                collision.gameObject,
+                collision
             );
         }
     }
@@ -1672,6 +1866,10 @@ public class HunterJumpEnemy : MonoBehaviour
                 groundCheckRadius
             );
 
+
+        wallRetreatDistance = Mathf.Max(0f, wallRetreatDistance);
+        wallRetreatSpeed = Mathf.Max(0.01f, wallRetreatSpeed);
+        preJumpDelay = Mathf.Max(0f, preJumpDelay);
 
         if (Application.isPlaying)
         {

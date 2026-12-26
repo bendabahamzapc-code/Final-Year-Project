@@ -309,6 +309,10 @@ MonoBehaviour:
   playerTag: Player
   detectionDistance: 5.5
   patrolWallTag: mur patrouille
+  enableWallJumpAttack: 1
+  wallRetreatDistance: 2
+  wallRetreatSpeed: 3
+  preJumpDelay: 0.5
   searchMoveSpeed: 1.5
   startingDirection: 1
   engageJumpHeight: 0.8
