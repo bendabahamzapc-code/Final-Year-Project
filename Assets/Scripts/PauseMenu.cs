@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[DefaultExecutionOrder(-200)]
 public class PauseMenu : MonoBehaviour
 {
     [Header("Pause UI")]
@@ -59,6 +60,13 @@ public class PauseMenu : MonoBehaviour
 
     public void PauseGame()
     {
+        // Bloque les commandes du personnage
+        // dès la frame d'ouverture du menu.
+        if (GameInput.Instance != null)
+        {
+            GameInput.Instance.BlockGameplayInputForCurrentFrame();
+        }
+
         isPaused = true;
 
         Time.timeScale = 0f;
@@ -76,6 +84,13 @@ public class PauseMenu : MonoBehaviour
 
     public void ResumeGame()
     {
+        // Empêche le bouton de validation du menu
+        // de déclencher une action du personnage.
+        if (GameInput.Instance != null)
+        {
+            GameInput.Instance.BlockGameplayInputForCurrentFrame();
+        }
+
         isPaused = false;
 
         if (pauseMenuPanel != null)

@@ -95,6 +95,10 @@ public class PlayerWalkAnimation : MonoBehaviour
 
     private void PlayAttackAnimation()
     {
+        // Bloque les nouvelles animations pendant la pause.
+        if (Time.timeScale <= 0f)
+            return;
+
         if (animator == null)
             return;
 
@@ -142,6 +146,10 @@ public class PlayerWalkAnimation : MonoBehaviour
 
     private void Update()
     {
+        // Conserve tous les etats d'animation pendant la pause.
+        if (Time.timeScale <= 0f)
+            return;
+
         if (animator == null || player == null || rb == null)
             return;
 
@@ -245,6 +253,10 @@ public class PlayerWalkAnimation : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Fige l'orientation et la position visuelle pendant la pause.
+        if (Time.timeScale <= 0f)
+            return;
+
         UpdateDamageFlash();
         if (player == null || !player.isActiveAndEnabled || animatedSpriteRenderer == null)
             return;
@@ -279,6 +291,10 @@ public class PlayerWalkAnimation : MonoBehaviour
     // ou un evenement de degats. Aucun appel externe requis pour le test.
     public void PlayDamageFlash()
     {
+        // Ne declenche pas de nouvel effet visuel pendant la pause.
+        if (Time.timeScale <= 0f)
+            return;
+
         if (!isActiveAndEnabled || animator == null || animatedSpriteRenderer == null || damageFlashDuration <= 0f)
             return;
 

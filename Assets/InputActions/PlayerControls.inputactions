@@ -82,7 +82,7 @@
                 {
                     "name": "",
                     "id": "123247f7-ef85-4d3d-87c2-88b9a76d1a15",
-                    "path": "<HID::Nintendo If_Hid>/button19",
+                    "path": "<Joystick>/trigger",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -115,7 +115,7 @@
                 {
                     "name": "",
                     "id": "47de97e2-77d8-4fc7-8433-1058c641ff8b",
-                    "path": "<HID::Nintendo If_Hid>/button20",
+                    "path": "<HID::Nintendo If_Hid>/button2",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -148,7 +148,7 @@
                 {
                     "name": "",
                     "id": "f1c13619-22c8-4ba8-a773-6007f757a47d",
-                    "path": "<HID::Nintendo If_Hid>/button18",
+                    "path": "<HID::Nintendo If_Hid>/button5",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -181,7 +181,7 @@
                 {
                     "name": "",
                     "id": "348f7c5d-4faf-4cf8-86d4-d1657c17ef32",
-                    "path": "<HID::Nintendo If_Hid>/button17",
+                    "path": "<HID::Nintendo If_Hid>/button7",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -234,7 +234,7 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "Controller",
+                    "name": "Switch2 Stick",
                     "id": "a34f11c3-f168-4386-8428-5d2aa8a6a710",
                     "path": "1DAxis",
                     "interactions": "",
@@ -247,7 +247,7 @@
                 {
                     "name": "negative",
                     "id": "939a4883-6e27-4d94-b574-4be7200b4eaf",
-                    "path": "<SwitchProControllerHID>/dpad/left",
+                    "path": "<Joystick>/stick/left",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -258,7 +258,40 @@
                 {
                     "name": "positive",
                     "id": "42513625-045b-45f1-8899-40fff7292879",
-                    "path": "<SwitchProControllerHID>/dpad/right",
+                    "path": "<Joystick>/stick/right",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MoveHorizontal",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Switch2",
+                    "id": "cff4d51e-495d-4a69-a2bd-e2fc639e2faf",
+                    "path": "1DAxis",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MoveHorizontal",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "negative",
+                    "id": "b428a2cc-96b5-428c-91c6-96b8584d98c8",
+                    "path": "<HID::Nintendo If_Hid>/button11",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "MoveHorizontal",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "2b15e50e-33d5-48bc-a52e-68822240d6af",
+                    "path": "<HID::Nintendo If_Hid>/button10",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -333,51 +366,7 @@
                     "isPartOfComposite": true
                 },
                 {
-                    "name": "1D Axis",
-                    "id": "36b32a32-b177-4d00-ab52-2cd08faec490",
-                    "path": "1DAxis",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ClimbVertical",
-                    "isComposite": true,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "negative",
-                    "id": "c502f728-7f66-499e-be29-e4e06d9f36dd",
-                    "path": "<Keyboard>/s",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ClimbVertical",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "positive",
-                    "id": "3daf1746-f3b7-4f5d-862a-193d4c1303ca",
-                    "path": "<Keyboard>/w",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ClimbVertical",
-                    "isComposite": false,
-                    "isPartOfComposite": true
-                },
-                {
-                    "name": "",
-                    "id": "a94925b8-f115-4b31-9979-1b056fe52d5c",
-                    "path": "<HID::Nintendo If_Hid>/rz",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "ClimbVertical",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "1D Axis",
+                    "name": "Switch2 Stick",
                     "id": "f386186f-3ed1-474b-8db8-af06625ac0c5",
                     "path": "1DAxis",
                     "interactions": "",
@@ -390,7 +379,7 @@
                 {
                     "name": "negative",
                     "id": "1a381b00-f844-42f7-87a9-f3d55855c554",
-                    "path": "<Gamepad>/dpad/down",
+                    "path": "<Joystick>/stick/up",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -401,7 +390,40 @@
                 {
                     "name": "positive",
                     "id": "5f7bf3f4-61e7-4e73-b3ec-e36a7644272d",
-                    "path": "<Gamepad>/dpad/up",
+                    "path": "<Joystick>/stick/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ClimbVertical",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "Switch2",
+                    "id": "fdb2d4e4-43ff-4d22-be95-d44ca98c78c2",
+                    "path": "1DAxis",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ClimbVertical",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "negative",
+                    "id": "fc723115-cd14-4e5f-973b-be4295b2b357",
+                    "path": "<HID::Nintendo If_Hid>/button9",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ClimbVertical",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "14b9a6f3-8649-47f8-9316-cedc8b18ae77",
+                    "path": "<HID::Nintendo If_Hid>/button12",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -474,6 +496,262 @@
                     "action": "ClimbVertical",
                     "isComposite": false,
                     "isPartOfComposite": true
+                }
+            ]
+        },
+        {
+            "name": "UI",
+            "id": "de6c9984-8d57-4d71-a76f-1ad6ae03fe86",
+            "actions": [
+                {
+                    "name": "Naviguate",
+                    "type": "Value",
+                    "id": "c41adcc4-1aed-4068-9fe6-624517c73df8",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
+                    "name": "Submit",
+                    "type": "Button",
+                    "id": "0d9db316-9cdf-4a17-9658-387502843580",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Cancel",
+                    "type": "Button",
+                    "id": "7ee505d1-7ad3-4dbf-984b-3d746133ef4b",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Point",
+                    "type": "PassThrough",
+                    "id": "5bdabe52-5c00-4e18-bba9-6dca32ae404b",
+                    "expectedControlType": "Vector2",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Click",
+                    "type": "PassThrough",
+                    "id": "c85d2983-5fe8-4310-9f99-43f5a505c20c",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "46e6aac9-6e0b-4ff1-8c19-8e7bda2b0d01",
+                    "path": "<Joystick>/stick",
+                    "interactions": "",
+                    "processors": "InvertVector2(invertX=false)",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "Switch2",
+                    "id": "af3bbbab-fd4d-43cb-abd4-b391542cdfca",
+                    "path": "2DVector",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "up",
+                    "id": "123f7ebe-cbb8-471b-8c06-a94a4a6a6854",
+                    "path": "<HID::Nintendo If_Hid>/button12",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "dbdc03ab-d262-4816-8b01-5167d307e5b1",
+                    "path": "<HID::Nintendo If_Hid>/button9",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "left",
+                    "id": "49ac003e-ecbf-4681-84b4-414ace51072e",
+                    "path": "<HID::Nintendo If_Hid>/button11",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "right",
+                    "id": "282331f0-343f-490d-8fbd-f8d362252d49",
+                    "path": "<HID::Nintendo If_Hid>/button10",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "5b81665c-c5ae-4b4b-a3c2-bc827b43f52f",
+                    "path": "<Gamepad>/leftStick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "2D Vector",
+                    "id": "c2477385-cb33-437d-8c11-ac08f5873a04",
+                    "path": "2DVector",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "up",
+                    "id": "dd4eb325-f034-4bab-9f58-b35905c028d7",
+                    "path": "<Gamepad>/dpad/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "down",
+                    "id": "e5e47d7b-f981-43f3-817c-9f353706950a",
+                    "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "left",
+                    "id": "9e89e654-cbb7-4422-89f1-bdeb3cb85195",
+                    "path": "<Gamepad>/dpad/left",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "right",
+                    "id": "b28bf237-fd09-400f-87b9-fc10a4d84081",
+                    "path": "<Gamepad>/dpad/right",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Naviguate",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "e82aee0c-8dd8-4b38-a4c4-abab02c96d76",
+                    "path": "<HID::Nintendo If_Hid>/button2",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Submit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7e71825c-f40b-4e43-8278-e599295ab68e",
+                    "path": "<Gamepad>/buttonEast",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Submit",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6e40917e-cbf0-4972-b13c-b0a7ccef56c3",
+                    "path": "<Joystick>/trigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Cancel",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e4bf04cb-8ccb-4e7a-9d93-23b2baaaaf4c",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Cancel",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "490c965d-551c-4896-aedf-3a37be9f2455",
+                    "path": "<Mouse>/position",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Point",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f4333c3a-c02e-4edf-ac57-71b8199a5b3a",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Click",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         }

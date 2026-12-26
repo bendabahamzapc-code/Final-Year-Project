@@ -1,4 +1,6 @@
+
 using UnityEngine;
+using System.Collections.Generic;
 
 public class PlayerSFXController : MonoBehaviour
 {
@@ -85,6 +87,16 @@ public class PlayerSFXController : MonoBehaviour
     private bool enemyHitDuringAttack;
 
     // =========================================================
+    // PAUSE STATE
+    // =========================================================
+
+    private readonly HashSet<AudioSource> pausedSources =
+        new HashSet<AudioSource>();
+
+    private bool IsGamePaused =>
+        Time.timeScale <= 0f;
+
+    // =========================================================
     // UNITY
     // =========================================================
 
@@ -93,6 +105,26 @@ public class PlayerSFXController : MonoBehaviour
         Instance = this;
 
         SetupAudioSources();
+    }
+
+    private void LateUpdate()
+    {
+        UpdateAudioPause();
+    }
+
+    private void OnDisable()
+    {
+        // Evite de conserver des sons suspendus
+        // si le composant est desactive.
+        foreach (AudioSource source in pausedSources)
+        {
+            if (source != null)
+            {
+                source.Stop();
+            }
+        }
+
+        pausedSources.Clear();
     }
 
     private void OnDestroy()
@@ -142,6 +174,67 @@ public class PlayerSFXController : MonoBehaviour
     }
 
     // =========================================================
+    // PAUSE MANAGEMENT
+    // =========================================================
+
+    private void UpdateAudioPause()
+    {
+        if (IsGamePaused)
+        {
+            PauseSource(oneShotSource);
+            PauseSource(grappleChargeSource);
+            PauseSource(grappleShotSource);
+            PauseSource(grappleMoveSource);
+
+            return;
+        }
+
+        ResumePausedSources();
+    }
+
+    private void PauseSource(AudioSource source)
+    {
+        if (source == null || !source.isPlaying)
+        {
+            return;
+        }
+
+        pausedSources.Add(source);
+
+        source.Pause();
+    }
+
+    private void ResumePausedSources()
+    {
+        if (pausedSources.Count == 0)
+        {
+            return;
+        }
+
+        foreach (AudioSource source in pausedSources)
+        {
+            if (source != null)
+            {
+                source.UnPause();
+            }
+        }
+
+        pausedSources.Clear();
+    }
+
+    private bool CanPlaySound()
+    {
+        if (!isActiveAndEnabled)
+        {
+            return false;
+        }
+
+        UpdateAudioPause();
+
+        return !IsGamePaused;
+    }
+
+    // =========================================================
     // PLAYER
     // =========================================================
 
@@ -175,6 +268,11 @@ public class PlayerSFXController : MonoBehaviour
 
     public void BeginAttack()
     {
+        if (!CanPlaySound())
+        {
+            return;
+        }
+
         attackInProgress = true;
         enemyHitDuringAttack = false;
 
@@ -193,6 +291,11 @@ public class PlayerSFXController : MonoBehaviour
 
     public void RegisterEnemyHit()
     {
+        if (!CanPlaySound())
+        {
+            return;
+        }
+
         if (!attackInProgress)
         {
             return;
@@ -330,6 +433,11 @@ public class PlayerSFXController : MonoBehaviour
         float volume
     )
     {
+        if (!CanPlaySound())
+        {
+            return;
+        }
+
         if (clip == null)
         {
             return;
@@ -352,6 +460,11 @@ public class PlayerSFXController : MonoBehaviour
         ref int lastIndex
     )
     {
+        if (!CanPlaySound())
+        {
+            return;
+        }
+
         if (
             clips == null ||
             clips.Length == 0
@@ -399,6 +512,11 @@ public class PlayerSFXController : MonoBehaviour
         bool loop
     )
     {
+        if (!CanPlaySound())
+        {
+            return;
+        }
+
         if (
             source == null ||
             clip == null
@@ -424,6 +542,10 @@ public class PlayerSFXController : MonoBehaviour
         {
             return;
         }
+
+        // Un son volontairement arrete pendant la pause
+        // ne doit pas reprendre a la fermeture du menu.
+        pausedSources.Remove(source);
 
         source.Stop();
         source.clip = null;

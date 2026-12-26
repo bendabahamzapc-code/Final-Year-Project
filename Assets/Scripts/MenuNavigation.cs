@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 
 [DisallowMultipleComponent]
 [DefaultExecutionOrder(-100)]
@@ -11,6 +12,12 @@ public class MenuNavigation : MonoBehaviour
 {
     [Header("Navigation")]
     [SerializeField] private Selectable firstSelectedButton;
+
+    [Header("Input Detection")]
+    [SerializeField] private InputActionReference pauseAction;
+
+    [SerializeField, Range(0.1f, 1f)]
+    private float navigationThreshold = 0.5f;
 
     private bool selectionPending;
 
@@ -21,7 +28,8 @@ public class MenuNavigation : MonoBehaviour
 
     public static bool UsingGamepad { get; private set; }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    [RuntimeInitializeOnLoadMethod(
+        RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         activeMenus.Clear();
@@ -34,14 +42,17 @@ public class MenuNavigation : MonoBehaviour
         selectionPending = true;
 
         if (!activeMenus.Contains(this))
+        {
             activeMenus.Add(this);
+        }
 
-        Gamepad gamepad = Gamepad.current;
+        InputSystemUIInputModule uiModule = GetUIInputModule();
 
-        // Detect opening the Pause Menu with the controller.
-        if (gamepad != null &&
-            gamepad.startButton.wasPressedThisFrame &&
-            !MouseWasUsed())
+        if (MouseWasUsed())
+        {
+            UsingGamepad = false;
+        }
+        else if (PauseWasPressed(uiModule))
         {
             UsingGamepad = true;
         }
@@ -55,7 +66,6 @@ public class MenuNavigation : MonoBehaviour
     private void Update()
     {
         if (GetActiveMenu() != this) return;
-
         if (ScenePixelTransition.InputLocked) return;
         if (LevelStartGate.InputLocked) return;
 
@@ -70,13 +80,14 @@ public class MenuNavigation : MonoBehaviour
         GameObject currentSelection =
             eventSystem.currentSelectedGameObject;
 
-        // Mouse mode: no persistent button selection.
         if (!UsingGamepad)
         {
             selectionPending = true;
 
             if (currentSelection != null)
+            {
                 eventSystem.SetSelectedGameObject(null);
+            }
 
             return;
         }
@@ -86,9 +97,10 @@ public class MenuNavigation : MonoBehaviour
             !firstSelectedButton.IsInteractable())
             return;
 
-        Selectable currentButton = currentSelection != null
-            ? currentSelection.GetComponent<Selectable>()
-            : null;
+        Selectable currentButton =
+            currentSelection != null
+                ? currentSelection.GetComponent<Selectable>()
+                : null;
 
         if (selectionPending ||
             currentSelection == null ||
@@ -111,10 +123,8 @@ public class MenuNavigation : MonoBehaviour
     private void LateUpdate()
     {
         if (GetActiveMenu() != this) return;
-
         if (ScenePixelTransition.InputLocked) return;
         if (LevelStartGate.InputLocked) return;
-
         if (UsingGamepad) return;
 
         EventSystem eventSystem = EventSystem.current;
@@ -123,34 +133,49 @@ public class MenuNavigation : MonoBehaviour
             !eventSystem.isActiveAndEnabled)
             return;
 
-        // Clear selections created by mouse clicks.
         if (eventSystem.currentSelectedGameObject != null)
+        {
             eventSystem.SetSelectedGameObject(null);
+        }
     }
 
     private void UpdateInputMode()
     {
-        Gamepad gamepad = Gamepad.current;
+        InputSystemUIInputModule uiModule = GetUIInputModule();
 
         bool directionHeld = false;
-        bool gamepadUsed = false;
+        bool navigationUsed = false;
 
-        if (gamepad != null)
+        if (uiModule != null && uiModule.isActiveAndEnabled)
         {
-            directionHeld =
-                gamepad.leftStick.ReadValue().sqrMagnitude > 0.25f ||
-                gamepad.dpad.ReadValue().sqrMagnitude > 0.25f;
+            InputAction moveAction =
+                uiModule.move != null
+                    ? uiModule.move.action
+                    : null;
 
-            gamepadUsed =
-                (directionHeld && !wasDirectionHeld) ||
-                gamepad.dpad.up.wasPressedThisFrame ||
-                gamepad.dpad.down.wasPressedThisFrame ||
-                gamepad.dpad.left.wasPressedThisFrame ||
-                gamepad.dpad.right.wasPressedThisFrame ||
-                gamepad.buttonSouth.wasPressedThisFrame ||
-                gamepad.buttonEast.wasPressedThisFrame ||
-                gamepad.startButton.wasPressedThisFrame;
+            if (moveAction != null && moveAction.enabled)
+            {
+                Vector2 navigationInput =
+                    moveAction.ReadValue<Vector2>();
+
+                directionHeld =
+                    navigationInput.sqrMagnitude >
+                    navigationThreshold * navigationThreshold;
+
+                navigationUsed =
+                    directionHeld &&
+                    (!wasDirectionHeld ||
+                     moveAction.WasPerformedThisFrame());
+            }
+
+            navigationUsed =
+                navigationUsed ||
+                ActionWasPressed(uiModule.submit) ||
+                ActionWasPressed(uiModule.cancel);
         }
+
+        navigationUsed =
+            navigationUsed || PauseWasPressed(uiModule);
 
         wasDirectionHeld = directionHeld;
 
@@ -158,17 +183,66 @@ public class MenuNavigation : MonoBehaviour
         {
             UsingGamepad = false;
         }
-        else if (gamepadUsed)
+        else if (navigationUsed)
         {
             UsingGamepad = true;
         }
+    }
+
+    private bool PauseWasPressed(
+        InputSystemUIInputModule uiModule
+    )
+    {
+        if (ActionWasPressed(pauseAction))
+        {
+            return true;
+        }
+
+        if (uiModule == null ||
+            uiModule.actionsAsset == null)
+            return false;
+
+        InputAction action =
+            uiModule.actionsAsset.FindAction(
+                "Pause",
+                false
+            );
+
+        return action != null &&
+               action.enabled &&
+               action.WasPressedThisFrame();
+    }
+
+    private static bool ActionWasPressed(
+        InputActionReference actionReference
+    )
+    {
+        return actionReference != null &&
+               actionReference.action != null &&
+               actionReference.action.enabled &&
+               actionReference.action.WasPressedThisFrame();
+    }
+
+    private static InputSystemUIInputModule GetUIInputModule()
+    {
+        EventSystem eventSystem = EventSystem.current;
+
+        if (eventSystem == null)
+        {
+            return null;
+        }
+
+        return eventSystem.GetComponent<InputSystemUIInputModule>();
     }
 
     private static bool MouseWasUsed()
     {
         Mouse mouse = Mouse.current;
 
-        if (mouse == null) return false;
+        if (mouse == null)
+        {
+            return false;
+        }
 
         return
             mouse.delta.ReadValue().sqrMagnitude > 0.01f ||
