@@ -25,6 +25,10 @@ public class PlayerHealth : MonoBehaviour
     [Header("Invincibility Collision")]
     [SerializeField] private Collider2D playerCollider;
     [SerializeField] private string enemyTag = "enemi";
+
+    [Header("Damage Camera Shake")]
+    [SerializeField] private CameraScreenController cameraController;
+
     private readonly HashSet<(Collider2D player, Collider2D enemy)> ignoredEnemyColliders =
         new HashSet<(Collider2D player, Collider2D enemy)>();
     private int currentHealth;
@@ -58,6 +62,8 @@ public class PlayerHealth : MonoBehaviour
         playerSFX = GetComponent<PlayerSFXController>();
         if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
         if (playerCollider == null) playerCollider = GetComponent<Collider2D>();
+
+        FindCameraController();
     }
     private void Start()
     {
@@ -161,6 +167,22 @@ public class PlayerHealth : MonoBehaviour
         knockbackDecelerationTimer = 0f;
         knockbackDecelerationRate = 0f;
     }
+
+    // =====================================================
+    // CHECKPOINT HEALING
+    // =====================================================
+
+    public void HealToFull()
+    {
+        if (isDead) return;
+
+        if (currentHealth >= maxHealth) return;
+
+        currentHealth = maxHealth;
+
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
     public void TakeDamage(int damageAmount)
     {
         if (hazardRespawnProtection) return;
@@ -168,6 +190,10 @@ public class PlayerHealth : MonoBehaviour
         if (isInvincible) return;
         if (damageAmount <= 0) return;
         currentHealth -= damageAmount;
+
+        // Camera shake uniquement pour les degats classiques.
+        PlayDamageCameraShake();
+
         if (playerSFX != null) playerSFX.PlayDamage();
         if (currentHealth <= 0)
         {
@@ -186,6 +212,10 @@ public class PlayerHealth : MonoBehaviour
         if (isInvincible) return;
         if (damageAmount <= 0) return;
         currentHealth -= damageAmount;
+
+        // Camera shake uniquement pour les degats classiques.
+        PlayDamageCameraShake();
+
         if (playerSFX != null) playerSFX.PlayDamage();
         if (currentHealth <= 0)
         {
@@ -207,6 +237,10 @@ public class PlayerHealth : MonoBehaviour
         if (damageAmount <= 0) return;
 
         currentHealth -= damageAmount;
+
+        // Les pics ne declenchent aucun camera shake.
+        // Annule egalement un shake precedent encore actif.
+        StopDamageCameraShake();
 
         if (playerSFX != null)
             playerSFX.PlayDamage();
@@ -232,6 +266,44 @@ public class PlayerHealth : MonoBehaviour
             invincibilityTimer = invincibilityTimeAfterHit;
             blinkTimer = 0f;
             blinkState = false;
+        }
+    }
+
+    // =====================================================
+    // DAMAGE CAMERA SHAKE
+    // =====================================================
+
+    private void FindCameraController()
+    {
+        if (cameraController != null)
+            return;
+
+        Camera mainCamera = Camera.main;
+
+        if (mainCamera != null)
+        {
+            cameraController =
+                mainCamera.GetComponentInParent<CameraScreenController>();
+        }
+    }
+
+    private void PlayDamageCameraShake()
+    {
+        FindCameraController();
+
+        if (cameraController != null)
+        {
+            cameraController.PlayDamageShake();
+        }
+    }
+
+    private void StopDamageCameraShake()
+    {
+        FindCameraController();
+
+        if (cameraController != null)
+        {
+            cameraController.StopDamageShake();
         }
     }
 

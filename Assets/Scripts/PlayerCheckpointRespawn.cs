@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,6 +12,10 @@ public class PlayerCheckpointRespawn : MonoBehaviour
     private static bool hasCheckpoint;
     private static string checkpointScene;
     private static Vector2 checkpointPosition;
+
+    // Memorise tous les checkpoints actives pendant la session.
+    private static readonly HashSet<Vector2> activatedCheckpoints =
+        new HashSet<Vector2>();
 
     [Header("Checkpoint Camera")]
     [Tooltip("Optional. Automatically finds the active camera controller if empty.")]
@@ -50,6 +55,8 @@ public class PlayerCheckpointRespawn : MonoBehaviour
         hasCheckpointCamera = false;
         checkpointCameraPosition = Vector2.zero;
         checkpointPosition = Vector2.zero;
+
+        activatedCheckpoints.Clear();
     }
 
     public static bool IsCurrentCheckpoint(Scene scene, Vector2 position)
@@ -59,6 +66,13 @@ public class PlayerCheckpointRespawn : MonoBehaviour
             checkpointPosition == position;
     }
 
+    // Verifie si ce checkpoint a deja ete active dans le passe.
+    public static bool HasActivatedCheckpoint(Scene scene, Vector2 position)
+    {
+        return SceneKey(scene) == checkpointScene &&
+            activatedCheckpoints.Contains(position);
+    }
+
     public void ActivateCheckpoint(Vector2 position)
     {
         if (!isActiveAndEnabled) return;
@@ -66,11 +80,21 @@ public class PlayerCheckpointRespawn : MonoBehaviour
         PlayerHealth health = GetComponent<PlayerHealth>();
         if (health != null && health.IsDead) return;
 
-        checkpointScene = SceneKey(gameObject.scene);
+        string newCheckpointScene = SceneKey(gameObject.scene);
+
+        if (checkpointScene != newCheckpointScene)
+        {
+            activatedCheckpoints.Clear();
+        }
+
+        checkpointScene = newCheckpointScene;
         checkpointPosition = position;
         hasCheckpointCamera = false;
         checkpointCameraPosition = Vector2.zero;
         hasCheckpoint = true;
+
+        // Enregistre ce checkpoint dans l'historique.
+        activatedCheckpoints.Add(position);
     }
 
     public void ActivateCheckpoint(Vector2 position, Vector2 cameraPosition)

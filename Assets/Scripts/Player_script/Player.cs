@@ -192,6 +192,11 @@ public class Player : MonoBehaviour
     private bool grappleExitJumpUsed;
     private bool unusedJumpAfterMiss;
 
+    // Un nouvel accrochage en l'air est autorise apres une traction terminee.
+    private bool wallChainActive;
+    private Transform lastCompletedGrappleTarget;
+    private Vector2 lastCompletedGrappleDirection;
+
     private Vector2 grappleDirection;
 
     private Vector2 currentGrappleEndPoint;
@@ -407,9 +412,9 @@ public class Player : MonoBehaviour
 
     private void HandleJumpInput()
     {
-        // Le vol du grappin et la traction ne peuvent plus etre interrompus par un saut.
-        if (isGrapleFlying || isBeingPulled ||
-            (isHooked && playerHealth != null &&
+        // Le saut reste bloque tant que le grappin n'a pas touche une surface agrippable.
+        if (isGrapleFlying ||
+            ((isHooked || isBeingPulled) && playerHealth != null &&
                 (playerHealth.IsKnockedBack || playerHealth.IsDead)))
         {
             return;
@@ -417,7 +422,7 @@ public class Player : MonoBehaviour
 
         if (JumpPressedThisFrame())
         {
-            if (isHooked)
+            if (isHooked || isBeingPulled)
             {
                 if (!grappleExitJumpUsed)
                     ForceExitGrappleAndJump();
@@ -575,6 +580,7 @@ public class Player : MonoBehaviour
                 normalJumpUsed = false;
                 grappleExitJumpUsed = false;
                 unusedJumpAfterMiss = false;
+                ResetWallChain();
                 return;
             }
         }
@@ -770,6 +776,27 @@ public class Player : MonoBehaviour
                 grappleCollisionLayer
             );
 
+        // En repartant du mur, le rayon peut commencer dans son collider.
+        // Ignore seulement cet impact a distance zero, en direction opposee.
+        if (wallChainActive && IsLastGrappleTarget(hit) &&
+            hit.fraction <= 0f &&
+            Vector2.Dot(grappleDirection, lastCompletedGrappleDirection) < 0f)
+        {
+            RaycastHit2D[] hits = Physics2D.RaycastAll(
+                previousPoint, grappleDirection, distanceThisFrame,
+                grappleCollisionLayer);
+
+            hit = default(RaycastHit2D);
+            foreach (RaycastHit2D candidate in hits)
+            {
+                if (IsLastGrappleTarget(candidate) && candidate.fraction <= 0f)
+                    continue;
+
+                hit = candidate;
+                break;
+            }
+        }
+
         if (hit.collider != null)
         {
             currentGrappleEndPoint =
@@ -782,7 +809,8 @@ public class Player : MonoBehaviour
             if (
                 hit.collider.CompareTag(
                     grippableTag
-                )
+                ) &&
+                !IsRepeatedWallFace(hit)
             )
             {
                 /*
@@ -855,6 +883,27 @@ public class Player : MonoBehaviour
         {
             FinishMissedGrapple();
         }
+    }
+
+
+    private bool IsLastGrappleTarget(RaycastHit2D hit)
+    {
+        return hit.collider != null && lastCompletedGrappleTarget != null &&
+            hit.collider.transform == lastCompletedGrappleTarget;
+    }
+
+    private bool IsRepeatedWallFace(RaycastHit2D hit)
+    {
+        // Deux faces opposees peuvent appartenir a la meme Tilemap.
+        return wallChainActive && IsLastGrappleTarget(hit) &&
+            Vector2.Dot(grappleDirection, lastCompletedGrappleDirection) > 0f;
+    }
+
+    private void ResetWallChain()
+    {
+        wallChainActive = false;
+        lastCompletedGrappleTarget = null;
+        lastCompletedGrappleDirection = Vector2.zero;
     }
 
 
@@ -1034,12 +1083,23 @@ public class Player : MonoBehaviour
 
     private void ForceExitGrappleAndJump()
     {
-        if (!isHooked || grappleExitJumpUsed)
+        if ((!isHooked && !isBeingPulled) || grappleExitJumpUsed)
             return;
 
+        // Seul un accrochage complet (et non le simple impact du grappin)
+        // donne le droit de lancer un nouveau grappin en l'air.
+        bool completedAttachment = isHooked && grappleTargetTransform != null;
+
         normalJumpUsed = true;
-        grappleExitJumpUsed = true;
+        grappleExitJumpUsed = !completedAttachment;
         unusedJumpAfterMiss = false;
+
+        if (completedAttachment)
+        {
+            wallChainActive = true;
+            lastCompletedGrappleTarget = grappleTargetTransform;
+            lastCompletedGrappleDirection = grappleDirection;
+        }
 
         isHooked = false;
         isBeingPulled = false;
@@ -1095,6 +1155,11 @@ public class Player : MonoBehaviour
 
     private void FinishMissedGrapple()
     {
+        // Apres un accrochage complet, un tir rate termine l'enchainement.
+        // Avant le premier accrochage, les regles du tir rate restent identiques.
+        if (wallChainActive)
+            grappleExitJumpUsed = true;
+
         // Un tir rate ne consomme pas le saut normal et ne le recharge pas.
         unusedJumpAfterMiss = !normalJumpUsed && !grappleExitJumpUsed;
         CancelGrapple();
@@ -1727,6 +1792,7 @@ public class Player : MonoBehaviour
             normalJumpUsed = false;
             grappleExitJumpUsed = false;
             unusedJumpAfterMiss = false;
+            ResetWallChain();
             CheckGround();
         }
     }

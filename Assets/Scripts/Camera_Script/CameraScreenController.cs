@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class CameraScreenController : MonoBehaviour
@@ -28,6 +29,29 @@ public class CameraScreenController : MonoBehaviour
     [SerializeField] private bool slowMotionDuringTransition = true;
     [SerializeField] private float transitionTimeScale = 0.1f;
 
+    [Header("Damage Camera Shake")]
+    [SerializeField] private bool enableDamageShake = true;
+
+    [SerializeField, Min(0f)]
+    private float shakeDuration = 0.15f;
+
+    [SerializeField, Min(0f)]
+    private float shakeIntensityX = 0.12f;
+
+    [SerializeField, Min(0f)]
+    private float shakeIntensityY = 0.08f;
+
+    [SerializeField, Min(0.1f)]
+    private float shakeFrequency = 25f;
+
+    [SerializeField]
+    private bool smoothFadeOut = true;
+
+    private bool isShaking;
+    private float shakeStartTime;
+    private float shakeSeed;
+    private Vector3 currentShakeOffset;
+
     private CameraMode currentMode = CameraMode.ScreenBased;
 
     private Vector3 targetPosition;
@@ -56,21 +80,22 @@ public class CameraScreenController : MonoBehaviour
 
     private void LateUpdate()
     {
+        // Retire le decalage de la frame precedente
+        // avant de calculer le mouvement normal.
+        RemoveShakeOffset();
+
         if (currentMode == CameraMode.HorizontalFollow)
         {
             FollowPlayerHorizontally();
-            return;
         }
-
-        if (currentMode == CameraMode.Frozen)
-        {
-            return;
-        }
-
-        if (currentMode == CameraMode.ScreenBased)
+        else if (currentMode == CameraMode.ScreenBased)
         {
             MoveToScreenTarget();
         }
+
+        // Le shake fonctionne dans les trois modes,
+        // y compris lorsque la camera est Frozen.
+        UpdateDamageShake();
     }
 
     private void MoveToScreenTarget()
@@ -98,43 +123,45 @@ public class CameraScreenController : MonoBehaviour
     }
 
     private void FollowPlayerHorizontally()
-{
-    if (player == null) return;
-
-    float cameraX = transform.position.x;
-    float playerX = player.position.x + horizontalOffset;
-
-    float leftLimit = cameraX - leftDeadZone;
-    float rightLimit = cameraX + rightDeadZone;
-
-    float targetX = cameraX;
-
-    if (playerX < leftLimit)
     {
-        targetX = playerX + leftDeadZone;
+        if (player == null) return;
+
+        float cameraX = transform.position.x;
+        float playerX = player.position.x + horizontalOffset;
+
+        float leftLimit = cameraX - leftDeadZone;
+        float rightLimit = cameraX + rightDeadZone;
+
+        float targetX = cameraX;
+
+        if (playerX < leftLimit)
+        {
+            targetX = playerX + leftDeadZone;
+        }
+        else if (playerX > rightLimit)
+        {
+            targetX = playerX - rightDeadZone;
+        }
+
+        targetX = Mathf.Clamp(targetX, minFollowX, maxFollowX);
+
+        Vector3 desiredPosition = new Vector3(
+            targetX,
+            fixedY,
+            fixedZ
+        );
+
+        transform.position = Vector3.Lerp(
+            transform.position,
+            desiredPosition,
+            followSmoothSpeed * Time.deltaTime
+        );
     }
-    else if (playerX > rightLimit)
-    {
-        targetX = playerX - rightDeadZone;
-    }
-
-    targetX = Mathf.Clamp(targetX, minFollowX, maxFollowX);
-
-    Vector3 desiredPosition = new Vector3(
-        targetX,
-        fixedY,
-        fixedZ
-    );
-
-    transform.position = Vector3.Lerp(
-        transform.position,
-        desiredPosition,
-        followSmoothSpeed * Time.deltaTime
-    );
-}
 
     public void MoveCameraTo(Transform newTarget)
     {
+        RemoveShakeOffset();
+
         currentMode = CameraMode.ScreenBased;
 
         fixedY = newTarget.position.y;
@@ -151,6 +178,8 @@ public class CameraScreenController : MonoBehaviour
 
     public void StartHorizontalFollow(float minX, float maxX)
     {
+        RemoveShakeOffset();
+
         currentMode = CameraMode.HorizontalFollow;
 
         minFollowX = minX;
@@ -169,6 +198,8 @@ public class CameraScreenController : MonoBehaviour
 
     public void StartHorizontalFollow(float minX, float maxX, float newFixedY)
     {
+        RemoveShakeOffset();
+
         currentMode = CameraMode.HorizontalFollow;
 
         minFollowX = minX;
@@ -221,28 +252,128 @@ public class CameraScreenController : MonoBehaviour
         }
     }
 
-    public void SnapAfterHazardRespawn(Transform point)
-{
-    if (point != null)
+    // =====================================================
+    // DAMAGE CAMERA SHAKE
+    // =====================================================
+
+    public void PlayDamageShake()
     {
-        transform.position = new Vector3(
-            point.position.x,
-            point.position.y,
-            transform.position.z
-        );
+        if (!isActiveAndEnabled ||
+            !enableDamageShake ||
+            shakeDuration <= 0f)
+        {
+            return;
+        }
+
+        RemoveShakeOffset();
+
+        isShaking = true;
+        shakeStartTime = Time.unscaledTime;
+
+        shakeSeed = Random.Range(0f, 1000f);
     }
 
-    targetPosition = transform.position;
-    fixedY = transform.position.y;
-    fixedZ = transform.position.z;
+    private void UpdateDamageShake()
+    {
+        if (!isShaking)
+        {
+            return;
+        }
 
-    StopScreenTransition();
-}
+        if (!enableDamageShake || shakeDuration <= 0f)
+        {
+            StopDamageShake();
+            return;
+        }
 
+        float elapsed =
+            Time.unscaledTime - shakeStartTime;
+
+        if (elapsed >= shakeDuration)
+        {
+            StopDamageShake();
+            return;
+        }
+
+        float progress =
+            Mathf.Clamp01(elapsed / shakeDuration);
+
+        float intensityMultiplier =
+            smoothFadeOut ? 1f - progress : 1f;
+
+        float noiseTime =
+            elapsed * shakeFrequency;
+
+        float shakeX =
+            (Mathf.PerlinNoise(
+                shakeSeed,
+                noiseTime
+            ) * 2f - 1f)
+            * shakeIntensityX
+            * intensityMultiplier;
+
+        float shakeY =
+            (Mathf.PerlinNoise(
+                noiseTime,
+                shakeSeed + 100f
+            ) * 2f - 1f)
+            * shakeIntensityY
+            * intensityMultiplier;
+
+        currentShakeOffset = new Vector3(
+            shakeX,
+            shakeY,
+            0f
+        );
+
+        transform.position += currentShakeOffset;
+    }
+
+    private void RemoveShakeOffset()
+    {
+        transform.position -= currentShakeOffset;
+
+        currentShakeOffset = Vector3.zero;
+    }
+
+    public void StopDamageShake()
+    {
+        RemoveShakeOffset();
+
+        isShaking = false;
+        shakeStartTime = 0f;
+    }
+
+    // =====================================================
+    // HAZARD RESPAWN
+    // =====================================================
+
+    public void SnapAfterHazardRespawn(Transform point)
+    {
+        // Aucun shake pendant la teleportation.
+        StopDamageShake();
+
+        if (point != null)
+        {
+            transform.position = new Vector3(
+                point.position.x,
+                point.position.y,
+                transform.position.z
+            );
+        }
+
+        targetPosition = transform.position;
+        fixedY = transform.position.y;
+        fixedZ = transform.position.z;
+
+        StopScreenTransition();
+    }
 
     // Restore a checkpoint's screen immediately, before the first frame.
     public void SnapToCheckpoint(Vector2 point)
     {
+        StopDamageShake();
+
         currentMode = CameraMode.ScreenBased;
         transform.position = new Vector3(
             point.x,
@@ -258,6 +389,8 @@ public class CameraScreenController : MonoBehaviour
 
     private void OnDisable()
     {
+        StopDamageShake();
+
         Time.timeScale = 1f;
     }
 }

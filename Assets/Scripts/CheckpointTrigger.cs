@@ -15,6 +15,10 @@ public class CheckpointTrigger : MonoBehaviour
     [Tooltip("Camera target for the room where the player respawns. Leave empty to keep the default camera behavior.")]
     [SerializeField] private Transform cameraPoint;
 
+    [Header("Checkpoint Healing")]
+    [Tooltip("Fully restores the player's health on the first activation only.")]
+    [SerializeField] private bool healOnFirstActivation = true;
+
     [Header("Checkpoint Visual")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Sprite inactiveSprite;
@@ -96,6 +100,14 @@ public class CheckpointTrigger : MonoBehaviour
                 position
             );
 
+        // Verifie si le checkpoint a deja ete active
+        // avant de mettre a jour le checkpoint actuel.
+        bool wasAlreadyActivated =
+            PlayerCheckpointRespawn.HasActivatedCheckpoint(
+                gameObject.scene,
+                position
+            );
+
         if (cameraPoint != null)
         {
             checkpoint.ActivateCheckpoint(position, (Vector2)cameraPoint.position);
@@ -106,6 +118,14 @@ public class CheckpointTrigger : MonoBehaviour
         }
 
         SetCheckpointVisual(true);
+
+        // Soin complet uniquement lors de la premiere activation.
+        if (healOnFirstActivation &&
+            !wasAlreadyActivated &&
+            health != null)
+        {
+            health.HealToFull();
+        }
 
         if (!wasAlreadyActive)
         {
