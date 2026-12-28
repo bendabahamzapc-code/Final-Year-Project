@@ -32,6 +32,9 @@ public class PNJDialogueLineDrawer : PropertyDrawer
         if (!property.isExpanded)
             return lineHeight;
 
+        SerializedProperty speakerProperty =
+            property.FindPropertyRelative("speaker");
+
         SerializedProperty textProperty =
             property.FindPropertyRelative("text");
 
@@ -39,6 +42,12 @@ public class PNJDialogueLineDrawer : PropertyDrawer
             property.FindPropertyRelative("portrait");
 
         float height = lineHeight + spacing;
+
+        // Reserve la place du selecteur de personnage.
+        height += EditorGUI.GetPropertyHeight(
+            speakerProperty,
+            true
+        ) + spacing;
 
         height += EditorGUI.GetPropertyHeight(
             textProperty,
@@ -102,6 +111,9 @@ public class PNJDialogueLineDrawer : PropertyDrawer
 
         EditorGUI.indentLevel++;
 
+        SerializedProperty speakerProperty =
+            property.FindPropertyRelative("speaker");
+
         SerializedProperty textProperty =
             property.FindPropertyRelative("text");
 
@@ -113,6 +125,35 @@ public class PNJDialogueLineDrawer : PropertyDrawer
 
         float y =
             position.y + lineHeight + spacing;
+
+        // =================================================
+        // DIALOGUE SPEAKER
+        // =================================================
+
+        float speakerHeight =
+            EditorGUI.GetPropertyHeight(
+                speakerProperty,
+                true
+            );
+
+        Rect speakerRect = new Rect(
+            position.x,
+            y,
+            position.width,
+            speakerHeight
+        );
+
+        EditorGUI.PropertyField(
+            speakerRect,
+            speakerProperty,
+            new GUIContent(
+                "Speaker",
+                "Choose which character speaks this dialogue."
+            ),
+            true
+        );
+
+        y += speakerHeight + spacing;
 
         // =================================================
         // DIALOGUE TEXT

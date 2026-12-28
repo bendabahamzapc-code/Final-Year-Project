@@ -32,6 +32,10 @@ public class EnemyDeathController : MonoBehaviour
     [Tooltip("Durée avant la suppression du prefab de mort. 0 = aucune suppression automatique.")]
     [SerializeField] private float deathEffectLifetime = 0.5f;
 
+    [Header("Death Safety")]
+    [Tooltip("Duree maximale avant la disparition forcee de l'ennemi.")]
+    [SerializeField, Min(0.1f)] private float maxDeathDuration = 5f;
+
     [Header("Disable Behaviours On Death")]
     [Tooltip("IA, patrouille, mouvement, vol, etc.")]
     [SerializeField] private MonoBehaviour[] behavioursToDisable;
@@ -40,6 +44,8 @@ public class EnemyDeathController : MonoBehaviour
 
     private bool deathStarted;
     private bool touchedGround;
+
+    private float deathTimer;
 
     public bool DeathStarted => deathStarted;
 
@@ -54,6 +60,22 @@ public class EnemyDeathController : MonoBehaviour
             visualTransform = transform;
     }
 
+    private void Update()
+    {
+        // Securite independante des collisions
+        // et des etats comportementaux de l'ennemi.
+
+        if (!deathStarted || touchedGround)
+            return;
+
+        deathTimer += Time.deltaTime;
+
+        if (deathTimer >= maxDeathDuration)
+        {
+            LandOnGround();
+        }
+    }
+
     public void StartDeath(Vector2 damageSourcePosition)
     {
         if (deathStarted)
@@ -61,6 +83,12 @@ public class EnemyDeathController : MonoBehaviour
 
         deathStarted = true;
         touchedGround = false;
+
+        deathTimer = 0f;
+
+        // Derniere securite si un autre composant
+        // desactive accidentellement ce script.
+        Destroy(gameObject, maxDeathDuration + 0.25f);
 
         // DISABLE DAMAGE
 
@@ -96,6 +124,10 @@ public class EnemyDeathController : MonoBehaviour
             rb.gravityScale = deathGravityScale;
             rb.linearVelocity = Vector2.zero;
             rb.angularVelocity = 0f;
+
+            // Evite que le Rigidbody reste endormi
+            // au moment de la mort.
+            rb.WakeUp();
         }
 
         // ROTATE VISUAL
@@ -128,6 +160,28 @@ public class EnemyDeathController : MonoBehaviour
     // GROUND COLLISION
 
     private void OnCollisionEnter2D(Collision2D collision)
+    {
+        CheckDeathGroundCollision(collision);
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        // Detecte egalement un contact avec le sol
+        // qui existait deja avant la mort.
+
+        if (!deathStarted || touchedGround)
+            return;
+
+        // Ne supprime pas l'ennemi pendant
+        // la montee de son saut de mort.
+
+        if (rb != null && rb.linearVelocity.y > 0.05f)
+            return;
+
+        CheckDeathGroundCollision(collision);
+    }
+
+    private void CheckDeathGroundCollision(Collision2D collision)
     {
         if (!deathStarted)
             return;
@@ -184,5 +238,7 @@ public class EnemyDeathController : MonoBehaviour
         verticalLaunchForce = Mathf.Max(0f, verticalLaunchForce);
         deathGravityScale = Mathf.Max(0f, deathGravityScale);
         deathEffectLifetime = Mathf.Max(0f, deathEffectLifetime);
+
+        maxDeathDuration = Mathf.Max(0.1f, maxDeathDuration);
     }
 }

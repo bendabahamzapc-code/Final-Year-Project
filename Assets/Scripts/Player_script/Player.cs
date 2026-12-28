@@ -806,12 +806,11 @@ public class Player : MonoBehaviour
             // OBJET AGRIPPABLE
             // =============================================
 
-            if (
-                hit.collider.CompareTag(
-                    grippableTag
-                ) &&
-                !IsRepeatedWallFace(hit)
-            )
+if (
+    hit.collider.CompareTag(
+        grippableTag
+    )
+)
             {
                 /*
                  * Position d'origine dans le monde.

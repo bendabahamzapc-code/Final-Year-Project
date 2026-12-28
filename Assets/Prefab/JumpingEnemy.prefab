@@ -289,6 +289,7 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 7933133844743891816, guid: 473052678478b1746acf33e45704b9f2, type: 3}
   deathEffectSpawnPoint: {fileID: 7828009757112104318}
   deathEffectLifetime: 0.5
+  maxDeathDuration: 0.5
   behavioursToDisable:
   - {fileID: 4504727559090854703}
 --- !u!114 &5169413045951488183

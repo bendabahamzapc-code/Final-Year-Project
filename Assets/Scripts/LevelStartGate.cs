@@ -22,6 +22,10 @@ public class LevelStartGate : MonoBehaviour
     [Header("Level Music")]
     [SerializeField] private AudioSource levelMusic;
 
+    [Header("HUD Entrance Animations")]
+    [SerializeField]
+    private HUDEntranceAnimation[] hudEntranceAnimations;
+
     private static LevelStartGate instance;
 
     private bool waiting;
@@ -31,6 +35,8 @@ public class LevelStartGate : MonoBehaviour
     private int releasedFrame = -1;
 
     private bool previousAudioPause;
+
+    private bool hudEntrancePlaying;
 
     private readonly List<EventSystem> disabledEventSystems =
         new List<EventSystem>();
@@ -74,6 +80,8 @@ public class LevelStartGate : MonoBehaviour
         interfaceVisible = false;
         inputArmed = false;
 
+        hudEntrancePlaying = false;
+
         levelNameText.text = levelName;
         pressToPlayText.text = "PRESS ANY TO PLAY";
 
@@ -86,6 +94,10 @@ public class LevelStartGate : MonoBehaviour
         AudioListener.pause = true;
 
         StopLevelMusic();
+
+        // Masque les PV, les Gold et les autres
+        // elements UI avant le debut du niveau.
+        PrepareHUDEntranceAnimations();
     }
 
     private void Start()
@@ -109,6 +121,18 @@ public class LevelStartGate : MonoBehaviour
         if (ScenePixelTransition.InputLocked) return;
 
         BlockUIInput();
+
+        // Attend la fin de toutes les animations du HUD.
+        // Le joueur reste fige pendant cette phase.
+        if (hudEntrancePlaying)
+        {
+            if (UpdateHUDEntranceAnimations(Time.unscaledDeltaTime))
+            {
+                BeginLevel();
+            }
+
+            return;
+        }
 
         GameInput gameInput = GameInput.Instance;
 
@@ -138,7 +162,9 @@ public class LevelStartGate : MonoBehaviour
         if (gameInput.HasGameplayInputHeld() ||
             gameInput.HasGameplayInputPressedThisFrame())
         {
-            BeginLevel();
+            // Lance les animations du HUD avant
+            // de rendre les commandes au joueur.
+            BeginHUDEntrance();
         }
     }
 
@@ -164,8 +190,113 @@ public class LevelStartGate : MonoBehaviour
         pressToPlayText.enabled = blinkStep % 2 == 0;
     }
 
+    // =====================================================
+    // HUD ENTRANCE ANIMATIONS
+    // =====================================================
+
+    private void PrepareHUDEntranceAnimations()
+    {
+        if (hudEntranceAnimations == null)
+            return;
+
+        foreach (HUDEntranceAnimation animation
+            in hudEntranceAnimations)
+        {
+            if (animation == null)
+                continue;
+
+            animation.PrepareHidden();
+        }
+    }
+
+    private void BeginHUDEntrance()
+    {
+        if (hudEntrancePlaying)
+            return;
+
+        hudEntrancePlaying = true;
+
+        // Masque le titre et le texte PRESS ANY TO PLAY.
+        startPanel.SetActive(false);
+
+        pressToPlayText.enabled = true;
+
+        // Le joueur ne peut toujours pas bouger.
+        Time.timeScale = 0f;
+
+        if (hudEntranceAnimations != null)
+        {
+            foreach (HUDEntranceAnimation animation
+                in hudEntranceAnimations)
+            {
+                if (animation == null)
+                    continue;
+
+                animation.StartEntrance();
+            }
+        }
+
+        // Si aucune animation n'est configuree,
+        // le niveau commence comme auparavant.
+        if (UpdateHUDEntranceAnimations(0f))
+        {
+            BeginLevel();
+        }
+    }
+
+    private bool UpdateHUDEntranceAnimations(float deltaTime)
+    {
+        if (hudEntranceAnimations == null ||
+            hudEntranceAnimations.Length == 0)
+        {
+            return true;
+        }
+
+        bool allAnimationsFinished = true;
+
+        foreach (HUDEntranceAnimation animation
+            in hudEntranceAnimations)
+        {
+            if (animation == null)
+                continue;
+
+            bool finished =
+                animation.AdvanceEntrance(deltaTime);
+
+            if (!finished)
+            {
+                allAnimationsFinished = false;
+            }
+        }
+
+        return allAnimationsFinished;
+    }
+
+    private void FinishHUDEntranceAnimations()
+    {
+        if (hudEntranceAnimations == null)
+            return;
+
+        foreach (HUDEntranceAnimation animation
+            in hudEntranceAnimations)
+        {
+            if (animation == null)
+                continue;
+
+            animation.FinishImmediately();
+        }
+    }
+
+    // =====================================================
+    // BEGIN LEVEL
+    // =====================================================
+
     private void BeginLevel()
     {
+        FinishHUDEntranceAnimations();
+
+        hudEntrancePlaying = false;
+
         waiting = false;
         releasedFrame = Time.frameCount;
 
@@ -234,6 +365,10 @@ public class LevelStartGate : MonoBehaviour
         if (waiting)
         {
             waiting = false;
+
+            hudEntrancePlaying = false;
+
+            FinishHUDEntranceAnimations();
 
             Time.timeScale = 1f;
 

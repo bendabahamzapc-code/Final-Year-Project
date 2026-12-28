@@ -60,6 +60,15 @@ public class CameraScreenController : MonoBehaviour
     private float fixedY;
     private float fixedZ;
 
+    // =====================================================
+    // SCREEN TRANSITION INFORMATION
+    // =====================================================
+
+    public bool IsScreenTransitioning =>
+        isMovingToScreenTarget;
+
+    public event System.Action OnScreenTransitionEnded;
+
     private void Start()
     {
         targetPosition = transform.position;
@@ -188,12 +197,7 @@ public class CameraScreenController : MonoBehaviour
         fixedY = transform.position.y;
         fixedZ = transform.position.z;
 
-        isMovingToScreenTarget = false;
-
-        if (slowMotionDuringTransition)
-        {
-            Time.timeScale = 1f;
-        }
+        StopScreenTransition();
     }
 
     public void StartHorizontalFollow(float minX, float maxX, float newFixedY)
@@ -208,23 +212,14 @@ public class CameraScreenController : MonoBehaviour
         fixedY = newFixedY;
         fixedZ = transform.position.z;
 
-        isMovingToScreenTarget = false;
-
-        if (slowMotionDuringTransition)
-        {
-            Time.timeScale = 1f;
-        }
+        StopScreenTransition();
     }
 
     public void FreezeCamera()
     {
         currentMode = CameraMode.Frozen;
-        isMovingToScreenTarget = false;
 
-        if (slowMotionDuringTransition)
-        {
-            Time.timeScale = 1f;
-        }
+        StopScreenTransition();
     }
 
     public void ReturnToScreenBased()
@@ -236,7 +231,10 @@ public class CameraScreenController : MonoBehaviour
     {
         isMovingToScreenTarget = true;
 
-        if (slowMotionDuringTransition)
+        // Ne remplace pas une pause deja active
+        // par le slow motion de la camera.
+        if (slowMotionDuringTransition &&
+            Time.timeScale > 0f)
         {
             Time.timeScale = transitionTimeScale;
         }
@@ -244,11 +242,27 @@ public class CameraScreenController : MonoBehaviour
 
     private void StopScreenTransition()
     {
+        bool wasTransitioning =
+            isMovingToScreenTarget;
+
         isMovingToScreenTarget = false;
 
         if (slowMotionDuringTransition)
         {
-            Time.timeScale = 1f;
+            // Ne relance pas le temps si le jeu
+            // est deja fige par un autre systeme.
+            if (Time.timeScale > 0f ||
+                (wasTransitioning && transitionTimeScale <= 0f))
+            {
+                Time.timeScale = 1f;
+            }
+        }
+
+        // Previent le menu Pause uniquement
+        // apres la fin de la transition.
+        if (wasTransitioning)
+        {
+            OnScreenTransitionEnded?.Invoke();
         }
     }
 
@@ -391,6 +405,19 @@ public class CameraScreenController : MonoBehaviour
     {
         StopDamageShake();
 
-        Time.timeScale = 1f;
+        bool wasTransitioning =
+            isMovingToScreenTarget;
+
+        isMovingToScreenTarget = false;
+
+        // Evite de relancer le gameplay si
+        // la camera est desactivee pendant une pause.
+        if (Time.timeScale > 0f ||
+            (wasTransitioning &&
+             slowMotionDuringTransition &&
+             transitionTimeScale <= 0f))
+        {
+            Time.timeScale = 1f;
+        }
     }
 }

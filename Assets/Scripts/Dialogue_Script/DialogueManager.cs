@@ -22,6 +22,10 @@ public class DialogueManager : MonoBehaviour
     [Header("Player Reference")]
     [SerializeField] private Player player;
 
+    [Header("Player Dialogue")]
+    [SerializeField] private Sprite playerPortrait;
+    [SerializeField] private AudioClip playerDialogueVoice;
+
     [Header("Dialogue UI")]
     [SerializeField] private RectTransform dialoguePanel;
     [SerializeField] private TMP_Text dialogueText;
@@ -657,10 +661,27 @@ public class DialogueManager : MonoBehaviour
         totalCharacters =
             dialogueText.textInfo.characterCount;
 
+        // =================================================
+        // SPEAKER PORTRAIT
+        // =================================================
+
+        bool isPlayerSpeaking =
+            line != null &&
+            line.speaker == PNJDialogue.Speaker.Player;
+
+        // Selectionne le portrait par defaut
+        // en fonction du personnage qui parle.
+        Sprite defaultSpeakerPortrait =
+            isPlayerSpeaking
+                ? playerPortrait
+                : currentNPC.DefaultPortrait;
+
+        // Un portrait personnalise sur la bulle
+        // reste prioritaire sur le portrait par defaut.
         Sprite portrait =
             line != null && line.portrait != null
-            ? line.portrait
-            : currentNPC.DefaultPortrait;
+                ? line.portrait
+                : defaultSpeakerPortrait;
 
         portraitImage.sprite = portrait;
         portraitImage.enabled = portrait != null;
@@ -829,18 +850,44 @@ public class DialogueManager : MonoBehaviour
         if (voiceSource == null)
             return;
 
+        if (currentNPC == null ||
+            currentNPC.Dialogues == null ||
+            currentLineIndex < 0 ||
+            currentLineIndex >= currentNPC.Dialogues.Length)
+        {
+            return;
+        }
+
+        PNJDialogue.DialogueLine line =
+            currentNPC.Dialogues[currentLineIndex];
+
+        // =================================================
+        // SPEAKER VOICE
+        // =================================================
+
+        bool isPlayerSpeaking =
+            line != null &&
+            line.speaker == PNJDialogue.Speaker.Player;
+
+        // Utilise automatiquement la voix
+        // du personnage qui parle.
         AudioClip clip =
-            currentNPC != null &&
-            currentNPC.DialogueVoice != null
-            ? currentNPC.DialogueVoice
-            : defaultVoiceClip;
+            isPlayerSpeaking
+                ? playerDialogueVoice
+                : currentNPC.DialogueVoice;
+
+        // Voix de secours si aucune voix
+        // specifique n'est renseignee.
+        if (clip == null)
+            clip = defaultVoiceClip;
 
         if (clip == null)
             return;
 
-        // Evite de superposer trop de sons.
-        if (voiceSource.isPlaying)
-            return;
+        // Redemarre le son pour chaque nouveau
+        // declenchement sans superposer les SFX.
+        // Conserve l'effet de voix type Undertale.
+        voiceSource.Stop();
 
         float minPitch = Mathf.Max(
             0.01f,

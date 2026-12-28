@@ -6,9 +6,17 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class PNJDialogue : MonoBehaviour
 {
+    public enum Speaker
+    {
+        NPC,
+        Player
+    }
+
     [Serializable]
     public class DialogueLine
     {
+        public Speaker speaker = Speaker.NPC;
+
         [TextArea(3, 8)]
         public string text;
 
