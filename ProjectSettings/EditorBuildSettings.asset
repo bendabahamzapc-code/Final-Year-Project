@@ -14,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/1st Level - Proto.unity
     guid: 5d5cdb027fd664d4dadc96816fab86c5
+  - enabled: 1
+    path: Assets/Scenes/Styx's Gates.unity
+    guid: 8d232d8b84e9fd94c82caffae7efe22e
   - enabled: 0
     path: Assets/Scenes/Test Scene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
