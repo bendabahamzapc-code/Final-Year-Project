@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class EnemyRespawner : MonoBehaviour
@@ -14,10 +15,23 @@ public class EnemyRespawner : MonoBehaviour
     [SerializeField] private bool spawnEnemyOnStart = true;
     [SerializeField] private bool respawnOnlyWhenSpawnPointIsOffScreen = true;
 
+    private bool managedByRoom;
+    private bool roomActive;
+
     private GameObject currentEnemy;
     private bool enemyHasBeenSpawnedOnce;
 
     private void Start()
+    {
+        InitializeReferences();
+
+        if (!managedByRoom && spawnEnemyOnStart)
+        {
+            SpawnEnemy();
+        }
+    }
+
+    private void InitializeReferences()
     {
         if (targetCamera == null)
         {
@@ -28,18 +42,19 @@ public class EnemyRespawner : MonoBehaviour
         {
             spawnPoint = transform;
         }
-
-        if (spawnEnemyOnStart)
-        {
-            SpawnEnemy();
-        }
     }
 
     private void Update()
     {
+        if (managedByRoom && !roomActive)
+        {
+            return;
+        }
+
         if (currentEnemy != null) return;
 
-        if (respawnOnlyWhenSpawnPointIsOffScreen && IsSpawnPointVisible())
+        if (respawnOnlyWhenSpawnPointIsOffScreen &&
+            IsSpawnPointVisible())
         {
             return;
         }
@@ -50,13 +65,60 @@ public class EnemyRespawner : MonoBehaviour
         }
     }
 
+    // =====================================================
+    // ROOM MANAGEMENT
+    // =====================================================
+
+    public void SetRoomActive(bool active)
+    {
+        if (managedByRoom && roomActive == active)
+            return;
+
+        managedByRoom = true;
+        roomActive = active;
+
+        RemoveCurrentEnemy();
+
+        enemyHasBeenSpawnedOnce = false;
+
+        if (roomActive)
+        {
+            InitializeReferences();
+            SpawnEnemy();
+        }
+    }
+
+    private void RemoveCurrentEnemy()
+    {
+        if (currentEnemy == null)
+            return;
+
+        currentEnemy.SetActive(false);
+
+        Destroy(currentEnemy);
+
+        currentEnemy = null;
+    }
+
+    // =====================================================
+    // ENEMY SPAWN
+    // =====================================================
+
     private void SpawnEnemy()
     {
         if (enemyPrefab == null)
         {
-            Debug.LogWarning("Enemy prefab is missing on " + gameObject.name);
+            Debug.LogWarning(
+                "Enemy prefab is missing on " + gameObject.name
+            );
+
             return;
         }
+
+        if (currentEnemy != null)
+            return;
+
+        InitializeReferences();
 
         currentEnemy = Instantiate(
             enemyPrefab,
@@ -71,9 +133,13 @@ public class EnemyRespawner : MonoBehaviour
     {
         if (targetCamera == null) return false;
 
-        Vector3 viewportPosition = targetCamera.WorldToViewportPoint(spawnPoint.position);
+        Vector3 viewportPosition =
+            targetCamera.WorldToViewportPoint(
+                spawnPoint.position
+            );
 
-        bool isInFrontOfCamera = viewportPosition.z > 0f;
+        bool isInFrontOfCamera =
+            viewportPosition.z > 0f;
 
         bool isInsideHorizontalView =
             viewportPosition.x > -cameraMargin &&
@@ -83,15 +149,34 @@ public class EnemyRespawner : MonoBehaviour
             viewportPosition.y > -cameraMargin &&
             viewportPosition.y < 1f + cameraMargin;
 
-        return isInFrontOfCamera && isInsideHorizontalView && isInsideVerticalView;
+        return isInFrontOfCamera &&
+               isInsideHorizontalView &&
+               isInsideVerticalView;
+    }
+
+    private void OnDestroy()
+    {
+        if (managedByRoom)
+        {
+            RemoveCurrentEnemy();
+        }
     }
 
     private void OnDrawGizmosSelected()
     {
-        Transform point = spawnPoint != null ? spawnPoint : transform;
+        Transform point =
+            spawnPoint != null ? spawnPoint : transform;
 
         Gizmos.DrawWireSphere(point.position, 0.25f);
-        Gizmos.DrawLine(point.position + Vector3.left * 0.5f, point.position + Vector3.right * 0.5f);
-        Gizmos.DrawLine(point.position + Vector3.up * 0.5f, point.position + Vector3.down * 0.5f);
+
+        Gizmos.DrawLine(
+            point.position + Vector3.left * 0.5f,
+            point.position + Vector3.right * 0.5f
+        );
+
+        Gizmos.DrawLine(
+            point.position + Vector3.up * 0.5f,
+            point.position + Vector3.down * 0.5f
+        );
     }
 }

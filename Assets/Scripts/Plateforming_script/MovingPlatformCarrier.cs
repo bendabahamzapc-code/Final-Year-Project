@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class MovingPlatformCarrier : MonoBehaviour
@@ -168,5 +169,15 @@ public class MovingPlatformCarrier : MonoBehaviour
         }
 
         return false;
+    }
+
+    // =====================================================
+    // ROOM MANAGEMENT
+    // =====================================================
+
+    public void ResetPassenger()
+    {
+        playerOnPlatform = false;
+        playerRb = null;
     }
 }

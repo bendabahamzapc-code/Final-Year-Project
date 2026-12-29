@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class MovingPlatform : MonoBehaviour
@@ -20,7 +21,7 @@ public class MovingPlatform : MonoBehaviour
     [SerializeField] private float moveDistance = 3f;
     [SerializeField] private float moveSpeed = 2f;
 
-    [Header("Debug")]
+    [Header("Gizmos")]
     [SerializeField] private bool drawPath = true;
 
     private Vector3 startPosition;
@@ -31,10 +32,20 @@ public class MovingPlatform : MonoBehaviour
     private Vector3 previousPosition;
     private Vector3 deltaPosition;
 
+    private bool initialized;
+
     public Vector3 DeltaPosition => deltaPosition;
 
     private void Start()
     {
+        InitializeMovement();
+    }
+
+    private void InitializeMovement()
+    {
+        if (initialized)
+            return;
+
         startPosition = transform.position;
 
         Vector3 direction = GetMoveDirection();
@@ -46,6 +57,8 @@ public class MovingPlatform : MonoBehaviour
 
         previousPosition = transform.position;
         deltaPosition = Vector3.zero;
+
+        initialized = true;
     }
 
     private void FixedUpdate()
@@ -104,6 +117,56 @@ public class MovingPlatform : MonoBehaviour
         return direction;
     }
 
+    // =====================================================
+    // ROOM MANAGEMENT
+    // =====================================================
+
+    public void SetRoomActive(bool active)
+    {
+        InitializeMovement();
+
+        MovingPlatformCarrier carrier =
+            GetComponent<MovingPlatformCarrier>();
+
+        if (carrier != null)
+        {
+            carrier.ResetPassenger();
+        }
+
+        if (!active)
+        {
+            gameObject.SetActive(false);
+        }
+
+        ResetMovement();
+
+        if (active)
+        {
+            gameObject.SetActive(true);
+        }
+    }
+
+    private void ResetMovement()
+    {
+        InitializeMovement();
+
+        Vector3 direction = GetMoveDirection();
+
+        pointA = startPosition;
+        pointB = startPosition + direction * moveDistance;
+
+        targetPoint = pointB;
+
+        transform.position = startPosition;
+
+        previousPosition = startPosition;
+        deltaPosition = Vector3.zero;
+    }
+
+    // =====================================================
+    // EDITOR
+    // =====================================================
+
     private void OnValidate()
     {
         if (moveDistance < 0f)
@@ -121,8 +184,13 @@ public class MovingPlatform : MonoBehaviour
     {
         if (!drawPath) return;
 
-        Vector3 previewStart = Application.isPlaying ? startPosition : transform.position;
-        Vector3 previewEnd = previewStart + GetMoveDirection() * moveDistance;
+        Vector3 previewStart =
+            Application.isPlaying && initialized
+                ? startPosition
+                : transform.position;
+
+        Vector3 previewEnd =
+            previewStart + GetMoveDirection() * moveDistance;
 
         Gizmos.DrawLine(previewStart, previewEnd);
         Gizmos.DrawWireSphere(previewStart, 0.15f);

@@ -445,7 +445,7 @@
                 {
                     "name": "negative",
                     "id": "f04805b8-fed3-4b14-abcd-a40b2b4e2239",
-                    "path": "<Gamepad>/dpad/up",
+                    "path": "<Gamepad>/dpad/down",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -456,7 +456,7 @@
                 {
                     "name": "positive",
                     "id": "e6f010df-fafa-4a77-8e0d-eca86094cedc",
-                    "path": "<Gamepad>/dpad/down",
+                    "path": "<Gamepad>/dpad/up",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
@@ -788,7 +788,18 @@
                 {
                     "name": "",
                     "id": "9121efc6-604c-4a2a-a94b-f07d21c75ccd",
-                    "path": "<Joystick>/stick/down",
+                    "path": "<Gamepad>/dpad/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Dialogue",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e9ad2cb9-f78a-42cf-add2-149d44171def",
+                    "path": "<Gamepad>/leftStick/up",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
