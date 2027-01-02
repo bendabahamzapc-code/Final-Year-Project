@@ -10,6 +10,10 @@ public class Player : MonoBehaviour
     [SerializeField] private float groundMoveSpeed = 5f;
     [SerializeField] private float airMoveSpeed = 3f;
 
+    [Tooltip("Minimum horizontal input required to move at full directional speed.")]
+    [SerializeField, Range(0.01f, 1f)]
+    private float horizontalInputDeadzone = 0.3f;
+
     [SerializeField]
     [Range(0f, 1f)]
     private float airControl = 0.7f;
@@ -1714,8 +1718,11 @@ if (
             return 0f;
         }
 
-        return
-            GameInput.Instance.MoveHorizontal;
+        float rawInput = GameInput.Instance.MoveHorizontal;
+
+        return Mathf.Abs(rawInput) >= horizontalInputDeadzone
+            ? Mathf.Sign(rawInput)
+            : 0f;
     }
 
 

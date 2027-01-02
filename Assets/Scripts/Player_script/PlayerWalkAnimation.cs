@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 [DefaultExecutionOrder(100)]
@@ -27,6 +26,19 @@ public class PlayerWalkAnimation : MonoBehaviour
 
     [Header("Walk Detection")]
     [SerializeField, Min(0f)] private float minimumWalkSpeed = 0.1f;
+
+    [Header("Hit Animation")]
+    [Tooltip("Utilise l'etat Hit de la Base Layer lors d'une perte de PV.")]
+    [SerializeField] private bool useHitAnimation = true;
+
+    private static readonly int HitState = Animator.StringToHash("Base Layer.Hit");
+    private static readonly int IsHitAnimationPlaying = Animator.StringToHash("IsHitAnimationPlaying");
+    private int previousHealth;
+    private bool hitAnimationActive;
+    private bool hitStateEntered;
+    private int hitRequestFrame;
+    private float hitRequestTime;
+    private bool hitConfigurationWarningShown;
 
     [Header("Damage Animation Freeze")]
     [Tooltip("Duree totale du gel de l'animation, en secondes.")]
@@ -91,6 +103,12 @@ public class PlayerWalkAnimation : MonoBehaviour
         {
             playerAttack.OnAttackStarted += PlayAttackAnimation;
         }
+
+        if (playerHealth != null)
+        {
+            previousHealth = playerHealth.CurrentHealth;
+            playerHealth.OnHealthChanged += HandleHealthChanged;
+        }
     }
 
     private void PlayAttackAnimation()
@@ -99,7 +117,7 @@ public class PlayerWalkAnimation : MonoBehaviour
         if (Time.timeScale <= 0f)
             return;
 
-        if (animator == null)
+        if (animator == null || hitAnimationActive)
             return;
 
         attackAnimationRequested = true;
@@ -153,6 +171,7 @@ public class PlayerWalkAnimation : MonoBehaviour
         if (animator == null || player == null || rb == null)
             return;
 
+        UpdateHitAnimation();
         UpdateAttackAnimation();
 
         bool grounded = player.IsGrounded();
@@ -160,8 +179,9 @@ public class PlayerWalkAnimation : MonoBehaviour
         bool grappling = grappleLine != null && grappleLine.enabled;
         bool knockedBack = playerHealth != null && playerHealth.IsKnockedBack;
 
-        // Pour ce test, le debut du knockback signale un impact.
-        if (knockedBack && !wasKnockedBack)
+        // Conserve l'ancien gel en secours si Hit est desactive ou non configure.
+        // En mode Hit, seule la perte effective de PV declenche l'animation.
+        if (knockedBack && !wasKnockedBack && !hitAnimationActive && !CanPlayHitAnimation())
             PlayDamageFlash();
         wasKnockedBack = knockedBack;
 
@@ -202,7 +222,7 @@ public class PlayerWalkAnimation : MonoBehaviour
         int state = 0;
         if (player.isActiveAndEnabled &&
             !climbing && !knockedBack && !attackAnimationRequested &&
-            !damageFlashActive && (playerHealth == null || !playerHealth.IsDead))
+            !damageFlashActive && !hitAnimationActive && (playerHealth == null || !playerHealth.IsDead))
         {
             if (player.IsGrappleHooked)
                 state = 6;
@@ -287,15 +307,122 @@ public class PlayerWalkAnimation : MonoBehaviour
         animatedSpriteRenderer.transform.localPosition = position;
     }
 
-    // Point d'entree reutilisable pour une future animation Hurt
-    // ou un evenement de degats. Aucun appel externe requis pour le test.
+    // =====================================================
+    // HIT ANIMATION (perte effective de PV)
+    // =====================================================
+
+    private void HandleHealthChanged(int currentHealth, int maxHealth)
+    {
+        bool lostHealth = currentHealth < previousHealth;
+        previousHealth = currentHealth;
+
+        // Le Game Over actuel conserve sa priorite.
+        if (!lostHealth || currentHealth <= 0 || !useHitAnimation)
+            return;
+
+        if (!CanPlayHitAnimation())
+        {
+            if (!hitConfigurationWarningShown)
+            {
+                hitConfigurationWarningShown = true;
+                Debug.LogWarning(
+                    "PlayerWalkAnimation: configure Base Layer.Hit and the IsHitAnimationPlaying bool. " +
+                    "The original knockback flash remains available.", this);
+            }
+            return;
+        }
+
+        PlayHitAnimation();
+    }
+
+    private bool CanPlayHitAnimation()
+    {
+        if (!useHitAnimation || animator == null ||
+            !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null ||
+            !animator.HasState(0, HitState))
+            return false;
+
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.nameHash == IsHitAnimationPlaying &&
+                parameter.type == AnimatorControllerParameterType.Bool)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void PlayHitAnimation()
+    {
+        if (!isActiveAndEnabled || Time.timeScale <= 0f)
+            return;
+
+        // Libere l'Animator si l'ancien gel est encore en cours.
+        StopDamageFlash();
+
+        // Interrompt uniquement la presentation de l'attaque.
+        attackAnimationRequested = false;
+        attackStateEntered = false;
+        animator.ResetTrigger(Attack);
+        animator.SetBool(IsAttackAnimationPlaying, false);
+
+        hitAnimationActive = true;
+        hitStateEntered = false;
+        hitRequestFrame = Time.frameCount;
+        hitRequestTime = Time.time;
+
+        animator.SetBool(IsHitAnimationPlaying, true);
+        animator.SetInteger(GrappleState, 0);
+
+        // Redemarre a chaque nouveau degat, meme si Hit joue deja.
+        animator.Play(HitState, 0, 0f);
+    }
+
+    private void UpdateHitAnimation()
+    {
+        if (!hitAnimationActive || animator == null)
+            return;
+
+        // Laisse l'Animator evaluer la demande avant de verifier son etat.
+        if (Time.frameCount <= hitRequestFrame)
+            return;
+
+        AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+        if (state.fullPathHash == HitState)
+        {
+            hitStateEntered = true;
+            if (state.normalizedTime < 1f)
+                return;
+        }
+        else if (!hitStateEntered && Time.time - hitRequestTime < 0.25f)
+        {
+            return;
+        }
+
+        // Le retour vers Player_Idle est gere par la transition de l'Animator.
+        StopHitAnimation();
+    }
+
+    private void StopHitAnimation()
+    {
+        if (!hitAnimationActive)
+            return;
+
+        hitAnimationActive = false;
+        hitStateEntered = false;
+
+        if (animator != null)
+            animator.SetBool(IsHitAnimationPlaying, false);
+    }
+
+    // Ancien gel visuel conserve comme option et comme solution de secours.
     public void PlayDamageFlash()
     {
         // Ne declenche pas de nouvel effet visuel pendant la pause.
         if (Time.timeScale <= 0f)
             return;
 
-        if (!isActiveAndEnabled || animator == null || animatedSpriteRenderer == null || damageFlashDuration <= 0f)
+        if (hitAnimationActive || !isActiveAndEnabled || animator == null || animatedSpriteRenderer == null || damageFlashDuration <= 0f)
             return;
 
         if (!damageFlashActive)
@@ -349,6 +476,13 @@ public class PlayerWalkAnimation : MonoBehaviour
         {
             playerAttack.OnAttackStarted -= PlayAttackAnimation;
         }
+
+        if (playerHealth != null)
+        {
+            playerHealth.OnHealthChanged -= HandleHealthChanged;
+        }
+
+        StopHitAnimation();
 
         attackAnimationRequested = false;
         attackStateEntered = false;

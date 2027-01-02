@@ -112,10 +112,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e8e894cb17b6faa40b156080fbb6a936, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IrregularEnemyPatrol
-  patrolAxis: 0
+  patrolAxis: 1
   startingDirection: 0
-  patrolDistance: 4
   moveSpeed: 2
+  patrolWallTag: mur patrouille
   irregularityIntensity: 0.5
   irregularitySpeed: 1.5
   flipSpriteWhenHorizontal: 1
@@ -262,6 +262,7 @@ MonoBehaviour:
   deathEffectPrefab: {fileID: 7933133844743891816, guid: 473052678478b1746acf33e45704b9f2, type: 3}
   deathEffectSpawnPoint: {fileID: 6988522834904483739}
   deathEffectLifetime: 0.5
+  maxDeathDuration: 5
   behavioursToDisable:
   - {fileID: 2348972747694287265}
 --- !u!114 &4051767670564979950

@@ -254,24 +254,9 @@ public class HunterJumpEnemy : MonoBehaviour
     private float wallWaitTimer;
     private float wallAttackElapsed;
 
-
-    // =====================================================
-    // RESULT
-    // =====================================================
-
     private float attackResultTimer;
 
-
-    // =====================================================
-    // COOLDOWN
-    // =====================================================
-
     private float cooldownTimer;
-
-
-    // =====================================================
-    // UNITY
-    // =====================================================
 
     private void Awake()
     {
@@ -459,22 +444,12 @@ public class HunterJumpEnemy : MonoBehaviour
         ApplyJumpGravity();
     }
 
-
-    // =====================================================
-    // DEATH
-    // =====================================================
-
     private bool IsDead()
     {
         return
             deathController != null &&
             deathController.DeathStarted;
     }
-
-
-    // =====================================================
-    // STATE
-    // =====================================================
 
     private void SetState(
         EnemyState newState
@@ -491,9 +466,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // PLAYER
-    // =====================================================
+  // =====PLAYER=====
 
     private void FindPlayer()
     {
@@ -511,9 +484,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // SEARCH
-    // =====================================================
+  // =====SEARCH=====
 
     private void EnterSearch()
     {
@@ -571,9 +542,7 @@ public class HunterJumpEnemy : MonoBehaviour
             enemyPosition;
 
 
-        // =================================================
-        // PLAYER BELOW
-        // =================================================
+  // =====PLAYER BELOW=====
 
         if (directionToPlayer.y < 0f)
         {
@@ -581,9 +550,7 @@ public class HunterJumpEnemy : MonoBehaviour
         }
 
 
-        // =================================================
-        // UPPER HALF-CIRCLE
-        // =================================================
+  // =====UPPER HALF CIRCLE=====
 
         float distanceSquared =
             directionToPlayer.sqrMagnitude;
@@ -607,8 +574,8 @@ public class HunterJumpEnemy : MonoBehaviour
     private void MoveSearch()
     {
         /*
-         * Le mob continue dans sa direction
-         * jusqu'à rencontrer un mur de patrouille.
+         * Blob continue dans la meme direction
+         * jusqu'à rentre en colision avec un aptrol wall
          */
         rb.linearVelocity =
             new Vector2(
@@ -625,9 +592,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // PATROL WALL
-    // =====================================================
+  // =====PATROL WALL=====
 
     private bool IsPatrolWall(
         GameObject touchedObject
@@ -743,7 +708,7 @@ public class HunterJumpEnemy : MonoBehaviour
                 ? wallCollider.bounds.center.x
                 : wallTransform.position.x;
 
-            // Ignore un mur deja situe derriere l'ennemi.
+            // Ignore un mur deja situe derriere lui au cas ou
             if ((contactX - rb.position.x) * currentFacingDirection < -0.01f)
             {
                 return;
@@ -761,9 +726,7 @@ public class HunterJumpEnemy : MonoBehaviour
             transform.position.x;
 
 
-        // =================================================
-        // WALL ON RIGHT
-        // =================================================
+  // =====WALL RIGHT=====
 
         if (
             wallX >
@@ -774,9 +737,7 @@ public class HunterJumpEnemy : MonoBehaviour
                 -1;
         }
 
-        // =================================================
-        // WALL ON LEFT
-        // =================================================
+  // =====WALL LEFT=====
 
         else if (
             wallX <
@@ -787,9 +748,7 @@ public class HunterJumpEnemy : MonoBehaviour
                 1;
         }
 
-        // =================================================
-        // SAME CENTER
-        // =================================================
+  // =====MILIEU=====
 
         else
         {
@@ -812,9 +771,7 @@ public class HunterJumpEnemy : MonoBehaviour
         }
 
 
-        // =================================================
-        // SEARCH MOVEMENT
-        // =================================================
+  // =====MOVE SPEED=====
 
         if (
             currentState ==
@@ -837,9 +794,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // WALL RETREAT
-    // =====================================================
+   // =====WALL RETREAT=====
 
     private void StartWallRetreat()
     {
@@ -936,9 +891,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // ENGAGE JUMP
-    // =====================================================
+      // =====JUMP ENGAGE=====
 
     private void StartEngageJump()
     {
@@ -1012,9 +965,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // CHASE
-    // =====================================================
+   // =====CHASE=====
 
     private void EnterChase()
     {
@@ -1112,9 +1063,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // ATTACK CHARGE
-    // =====================================================
+  // =====ATTACK CHARGE=====
 
     private void StartAttackCharge()
     {
@@ -1177,9 +1126,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // ATTACK JUMP
-    // =====================================================
+   // =====ATTAQUE JUMP=====
 
     private void StartAttackJump()
     {
@@ -1206,7 +1153,7 @@ public class HunterJumpEnemy : MonoBehaviour
             attackGravityScale;
 
 
-        // Le saut utilise la direction verrouillee au debut de la charge.
+        //Ca c'est pour que le mob change pas de direction pendant qu'il charge. Il est lock sur la direction quand il se met a charger.
         float direction =
             lockedAttackDirection;
 
@@ -1258,9 +1205,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // ATTACK HIT
-    // =====================================================
+  // =====ATTAQUE RÉUSSI=====
 
     private void StartAttackHit()
     {
@@ -1300,9 +1245,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // ATTACK MISS
-    // =====================================================
+   // =====ATTAQUE RATÉ=====
 
     private void StartAttackMiss()
     {
@@ -1338,9 +1281,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // ATTACK RESULT
-    // =====================================================
+    // =====FIN DE L'ATTAQUE=====
 
     private void UpdateAttackResult()
     {
@@ -1375,9 +1316,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // COOLDOWN
-    // =====================================================
+  // =====CD=====
 
     private void StartCooldown()
     {
@@ -1422,9 +1361,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // GRAVITY
-    // =====================================================
+  // =====GRAVITY=====
 
     private void ApplyJumpGravity()
     {
@@ -1469,9 +1406,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // COLLISIONS
-    // =====================================================
+  // =====COLLISION=====
 
     private void OnCollisionEnter2D(
         Collision2D collision
@@ -1579,9 +1514,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // PLAYER HIT
-    // =====================================================
+  // =====PLAYER DÉGAT DÉGAT MADAME LA DIRECTRICE=====
 
     private void CheckPlayerHit(
         GameObject touchedObject
@@ -1631,9 +1564,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // GROUND
-    // =====================================================
+     // =====GROUND=====
 
     private void CheckGround()
     {
@@ -1655,9 +1586,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // JUMP CALCULATION
-    // =====================================================
+     // =====JUMP CALCULATION=====
 
     private void CalculateJumpValues()
     {
@@ -1686,9 +1615,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // MOVEMENT
-    // =====================================================
+  // =====MOUVEMENT=====
 
     private void StopHorizontalMovement()
     {
@@ -1700,9 +1627,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // FACING
-    // =====================================================
+  // =====DIRECTION DU SPRITE=====
 
     private void UpdateFacing(
         float direction
@@ -1756,9 +1681,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // VALIDATION
-    // =====================================================
+  // =====VALIDATION DS PATTERNES=====
 
     private void OnValidate()
     {
@@ -1878,9 +1801,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // GIZMOS
-    // =====================================================
+  // =====VISUEL DES PATTERNES=====
 
     private void OnDrawGizmosSelected()
     {
@@ -1909,9 +1830,7 @@ public class HunterJumpEnemy : MonoBehaviour
     }
 
 
-    // =====================================================
-    // DETECTION GIZMO
-    // =====================================================
+  // =====DETECTION=====
 
     private void DrawUpperDetectionArc()
     {

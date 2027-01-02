@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -43,6 +42,13 @@ public class LevelStartGate : MonoBehaviour
 
     public static bool InputLocked => instance != null &&
         (instance.waiting || instance.releasedFrame == Time.frameCount);
+
+    public static bool IsHoldingMusic(AudioSource source)
+    {
+        return instance != null &&
+               instance.waiting &&
+               instance.levelMusic == source;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -327,8 +333,33 @@ public class LevelStartGate : MonoBehaviour
     {
         if (levelMusic == null) return;
 
+        if (!levelMusic.gameObject.activeInHierarchy)
+        {
+            Debug.LogWarning(
+                "LevelStartGate: Level Music GameObject is inactive.",
+                levelMusic
+            );
+
+            return;
+        }
+
         levelMusic.enabled = true;
-        levelMusic.Play();
+
+        if (!levelMusic.isActiveAndEnabled)
+            return;
+
+        LevelMusicController musicController =
+            levelMusic.GetComponent<LevelMusicController>();
+
+        if (musicController != null &&
+            musicController.isActiveAndEnabled)
+        {
+            musicController.RestartMusic();
+        }
+        else
+        {
+            levelMusic.Play();
+        }
     }
 
     private void BlockUIInput()

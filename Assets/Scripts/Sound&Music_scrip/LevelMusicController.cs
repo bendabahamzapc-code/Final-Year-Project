@@ -61,11 +61,21 @@ public class LevelMusicController : MonoBehaviour
     {
         if (audioSource == null) return;
 
+        if (LevelStartGate.IsHoldingMusic(audioSource))
+            return;
+
+        if (!audioSource.isActiveAndEnabled)
+            return;
+
         audioSource.Stop();
         wasDeathScreenActive = IsScreenActive(deathScreen);
 
-        if (wasDeathScreenActive || music == null || !isActiveAndEnabled)
+        if (wasDeathScreenActive ||
+            music == null ||
+            !isActiveAndEnabled)
+        {
             return;
+        }
 
         audioSource.clip = music;
         audioSource.loop = loopMusic;

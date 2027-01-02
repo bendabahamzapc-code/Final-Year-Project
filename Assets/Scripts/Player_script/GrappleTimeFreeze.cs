@@ -40,6 +40,8 @@ public class GrappleTimeFreeze : MonoBehaviour
 
     private bool worldFrozen;
 
+    private bool dialogueFreezeActive;
+
     private bool grappleWasCharging;
 
     /*
@@ -113,6 +115,12 @@ public class GrappleTimeFreeze : MonoBehaviour
 
     private void Update()
     {
+        // Le dialogue est prioritaire sur le gel du grappin.
+        if (dialogueFreezeActive)
+        {
+            return;
+        }
+
         // =================================================
         // MECHANIC DISABLED
         // =================================================
@@ -892,6 +900,25 @@ public class GrappleTimeFreeze : MonoBehaviour
     // =====================================================
     // ENABLE / DISABLE
     // =====================================================
+
+    public void SetDialogueFreezeActive(bool active)
+    {
+        dialogueFreezeActive = active;
+
+        if (!active)
+            return;
+
+        // Libere les etats sauvegardes par le grappin AVANT
+        // que le gestionnaire de dialogue ne capture les siens.
+        if (worldFrozen)
+        {
+            ResumeWorld();
+        }
+
+        grappleWasCharging = false;
+        grappleLaunchFrame = -1;
+    }
+
 
     public void SetMechanicEnabled(
         bool enabledValue

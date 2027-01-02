@@ -1,3 +1,5 @@
+
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -16,10 +18,16 @@ public class IrregularEnemyPatrol : MonoBehaviour
     }
 
     [Header("Main Patrol")]
-    [SerializeField] private PatrolAxis patrolAxis = PatrolAxis.Horizontal;
-    [SerializeField] private StartingDirection startingDirection = StartingDirection.Positive;
-    [SerializeField] private float patrolDistance = 4f;
-    [SerializeField] private float moveSpeed = 2f;
+    [SerializeField] private PatrolAxis patrolAxis =
+        PatrolAxis.Horizontal;
+
+    [SerializeField] private StartingDirection startingDirection =
+        StartingDirection.Positive;
+
+    [SerializeField, Min(0f)] private float moveSpeed = 2f;
+
+    [Header("Patrol Wall")]
+    [SerializeField] private string patrolWallTag = "mur patrouille";
 
     [Header("Irregular Movement")]
     [SerializeField] private float irregularityIntensity = 0.5f;
@@ -29,33 +37,38 @@ public class IrregularEnemyPatrol : MonoBehaviour
     [SerializeField] private bool flipSpriteWhenHorizontal = true;
     [SerializeField] private Transform visualTransform;
 
-    [Header("Debug")]
+    [Header("Gizmos")]
     [SerializeField] private bool drawPatrolPath = true;
 
     private Rigidbody2D rb;
+    private EnemyDeathController deathController;
 
     private Vector2 startPosition;
-    private float mainAxisOffset;
-    private int currentDirection;
-
+    private int currentDirection = 1;
     private float noiseSeed;
+
+    private readonly HashSet<Collider2D> turnedWalls =
+        new HashSet<Collider2D>();
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        deathController = GetComponent<EnemyDeathController>();
 
         if (visualTransform == null)
         {
             visualTransform = transform;
         }
+
+        currentDirection =
+            startingDirection == StartingDirection.Positive
+                ? 1
+                : -1;
     }
 
     private void Start()
     {
         startPosition = rb.position;
-
-        currentDirection =
-            startingDirection == StartingDirection.Positive ? 1 : -1;
 
         noiseSeed = Random.Range(0f, 1000f);
 
@@ -64,26 +77,16 @@ public class IrregularEnemyPatrol : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (IsDead())
+            return;
+
         MoveEnemy();
     }
 
+  // =====MOVEMENT=====
+
     private void MoveEnemy()
     {
-        // Avance sur l’axe principal.
-        mainAxisOffset += currentDirection * moveSpeed * Time.fixedDeltaTime;
-
-        // Inverse la direction aux limites de la patrouille.
-        if (mainAxisOffset >= patrolDistance)
-        {
-            mainAxisOffset = patrolDistance;
-            ChangeDirection(-1);
-        }
-        else if (mainAxisOffset <= -patrolDistance)
-        {
-            mainAxisOffset = -patrolDistance;
-            ChangeDirection(1);
-        }
-
         Vector2 mainAxis;
         Vector2 secondaryAxis;
 
@@ -98,75 +101,187 @@ public class IrregularEnemyPatrol : MonoBehaviour
             secondaryAxis = Vector2.right;
         }
 
-        // Génère une variation aléatoire mais fluide.
+        float mainMovement =
+            currentDirection *
+            moveSpeed *
+            Time.fixedDeltaTime;
+
+        // Preserve the original irregular movement.
         float noiseValue = Mathf.PerlinNoise(
             noiseSeed,
             Time.time * irregularitySpeed
         );
 
-        // Transforme le résultat de 0–1 vers -1–1.
         float secondaryOffset =
-            (noiseValue * 2f - 1f) * irregularityIntensity;
+            (noiseValue * 2f - 1f) *
+            irregularityIntensity;
+
+        float currentSecondaryOffset =
+            Vector2.Dot(
+                rb.position - startPosition,
+                secondaryAxis
+            );
 
         Vector2 targetPosition =
-            startPosition
-            + mainAxis * mainAxisOffset
-            + secondaryAxis * secondaryOffset;
+            rb.position
+            + mainAxis * mainMovement
+            + secondaryAxis *
+            (secondaryOffset - currentSecondaryOffset);
 
         rb.MovePosition(targetPosition);
     }
 
+  // =====PATROL WALL=====
+
+    private bool IsPatrolWall(GameObject touchedObject)
+    {
+        if (touchedObject == null)
+            return false;
+
+        Transform current = touchedObject.transform;
+
+        while (current != null)
+        {
+            if (current.CompareTag(patrolWallTag))
+                return true;
+
+            current = current.parent;
+        }
+
+        return false;
+    }
+
+    private void HandlePatrolWall(Collider2D wallCollider)
+    {
+        if (!isActiveAndEnabled || IsDead())
+            return;
+
+        if (wallCollider == null)
+            return;
+
+        if (!IsPatrolWall(wallCollider.gameObject))
+            return;
+
+        // Prevent multiple turns against the same wall.
+        if (turnedWalls.Contains(wallCollider))
+            return;
+
+        float wallPosition;
+        float enemyPosition;
+
+        if (patrolAxis == PatrolAxis.Horizontal)
+        {
+            wallPosition = wallCollider.bounds.center.x;
+            enemyPosition = rb.position.x;
+        }
+        else
+        {
+            wallPosition = wallCollider.bounds.center.y;
+            enemyPosition = rb.position.y;
+        }
+
+        float wallOffset = wallPosition - enemyPosition;
+
+        // Ignore walls located behind the enemy.
+        if (wallOffset * currentDirection < -0.01f)
+            return;
+
+        turnedWalls.Add(wallCollider);
+
+        ChangeDirection(-currentDirection);
+    }
+
+  // =====COLLISION=====
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        HandlePatrolWall(collision.collider);
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        HandlePatrolWall(collision.collider);
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        turnedWalls.Remove(collision.collider);
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        HandlePatrolWall(collision);
+    }
+
+    private void OnTriggerStay2D(Collider2D collision)
+    {
+        HandlePatrolWall(collision);
+    }
+
+    private void OnTriggerExit2D(Collider2D collision)
+    {
+        turnedWalls.Remove(collision);
+    }
+
+  // =====DIRECTION=====
+
     private void ChangeDirection(int newDirection)
     {
         if (currentDirection == newDirection)
-        {
             return;
-        }
 
         currentDirection = newDirection;
+
         UpdateVisualDirection();
     }
+
+  // =====VISUAL=====
 
     private void UpdateVisualDirection()
     {
         if (!flipSpriteWhenHorizontal)
-        {
             return;
-        }
 
         if (patrolAxis != PatrolAxis.Horizontal)
-        {
             return;
-        }
 
         if (visualTransform == null)
-        {
             return;
-        }
 
         Vector3 scale = visualTransform.localScale;
+
         scale.x = Mathf.Abs(scale.x) * currentDirection;
+
         visualTransform.localScale = scale;
     }
 
+  // =====MORT=====
+
+    private bool IsDead()
+    {
+        return deathController != null &&
+               deathController.DeathStarted;
+    }
+
+  // =====VALIDATION=====
+
     private void OnValidate()
     {
-        patrolDistance = Mathf.Max(0f, patrolDistance);
         moveSpeed = Mathf.Max(0f, moveSpeed);
-        irregularityIntensity = Mathf.Max(0f, irregularityIntensity);
-        irregularitySpeed = Mathf.Max(0f, irregularitySpeed);
+
+        irregularityIntensity =
+            Mathf.Max(0f, irregularityIntensity);
+
+        irregularitySpeed =
+            Mathf.Max(0f, irregularitySpeed);
     }
+
+  // =====PRÉVISUALISATION=====
 
     private void OnDrawGizmosSelected()
     {
         if (!drawPatrolPath)
-        {
             return;
-        }
-
-        Vector3 center = Application.isPlaying
-            ? (Vector3)startPosition
-            : transform.position;
 
         Vector3 mainAxis =
             patrolAxis == PatrolAxis.Horizontal
@@ -178,22 +293,61 @@ public class IrregularEnemyPatrol : MonoBehaviour
                 ? Vector3.up
                 : Vector3.right;
 
-        Vector3 firstEnd = center + mainAxis * patrolDistance;
-        Vector3 secondEnd = center - mainAxis * patrolDistance;
+        int gizmoDirection = Application.isPlaying
+            ? currentDirection
+            : startingDirection == StartingDirection.Positive
+                ? 1
+                : -1;
 
-        Gizmos.DrawLine(firstEnd, secondEnd);
+        Vector3 center = transform.position;
 
-        Gizmos.DrawWireSphere(firstEnd, 0.15f);
-        Gizmos.DrawWireSphere(secondEnd, 0.15f);
+        Vector3 direction =
+            mainAxis * gizmoDirection;
+
+        Vector3 arrowEnd =
+            center + direction;
+
+        Gizmos.color = Color.yellow;
+
+        Gizmos.DrawLine(center, arrowEnd);
 
         Gizmos.DrawLine(
-            firstEnd - secondaryAxis * irregularityIntensity,
-            firstEnd + secondaryAxis * irregularityIntensity
+            arrowEnd,
+            arrowEnd - direction * 0.25f
+            + secondaryAxis * 0.2f
         );
 
         Gizmos.DrawLine(
-            secondEnd - secondaryAxis * irregularityIntensity,
-            secondEnd + secondaryAxis * irregularityIntensity
+            arrowEnd,
+            arrowEnd - direction * 0.25f
+            - secondaryAxis * 0.2f
+        );
+
+        // montre la range
+        Gizmos.color = Color.cyan;
+
+        Vector3 rangeCenter = center;
+
+        if (Application.isPlaying)
+        {
+            rangeCenter -= secondaryAxis *
+                Vector3.Dot(
+                    center - (Vector3)startPosition,
+                    secondaryAxis
+                );
+        }
+
+        Vector3 offset =
+            secondaryAxis * irregularityIntensity;
+
+        Gizmos.DrawLine(
+            rangeCenter + offset - mainAxis,
+            rangeCenter + offset + mainAxis
+        );
+
+        Gizmos.DrawLine(
+            rangeCenter - offset - mainAxis,
+            rangeCenter - offset + mainAxis
         );
     }
 }
